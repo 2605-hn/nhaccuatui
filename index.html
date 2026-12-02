@@ -1494,6 +1494,30 @@ function decodeID3v1Field(bytes, start, length) {
     .replace(/\u0000/g, '').trim();
 }
 
+function parseArtistFromFilename(fileName) {
+  const base = String(fileName || '').replace(/\.[^.]+$/, '').trim();
+  // Only infer an artist when the filename clearly follows "Artist - Title".
+  // We deliberately do not guess from arbitrary filenames.
+  const match = base.match(/^(.{2,80}?)\s+[-–—]\s+(.{2,220})$/u);
+  if (!match) return { artist: '', title: base };
+
+  const artist = match[1].trim().replace(/\s+/g, ' ');
+  let title = match[2].trim().replace(/\s+/g, ' ');
+
+  // Avoid treating common track-number prefixes as artist names.
+  if (/^(?:\d{1,3}|track\s*\d{1,3}|disc\s*\d{1,2}|unknown|unknown artist|various artists|n\/?a)$/i.test(artist)) {
+    return { artist: '', title: base };
+  }
+
+  // Remove common upload/distribution suffixes from the inferred title.
+  title = title
+    .replace(/\s*[\[(]\s*(?:official\s+)?(?:audio|video|music\s+video|lyrics?|lyric\s+video|visualizer)\s*[\])]\s*$/i, '')
+    .replace(/\s+[-–—]\s*(?:official\s+)?(?:audio|video|music\s+video|lyrics?|lyric\s+video|visualizer)\s*$/i, '')
+    .trim();
+
+  return { artist, title: title || match[2].trim() };
+}
+
 async function readMp3Metadata(file) {
   // Read the declared ID3 tag (including large embedded cover art) instead of
   // assuming every tag fits in the first 2 MB. Cap the scan to protect memory.
@@ -1519,9 +1543,16 @@ async function readMp3Metadata(file) {
       if (!tags.album) tags.album = decodeID3v1Field(tail, 63, 30);
     }
   }
+  const filenameInfo = parseArtistFromFilename(file.name);
+  const metadataArtist = String(tags.artist || '').trim();
+  const filenameArtist = String(filenameInfo.artist || '').trim();
+  const artist = metadataArtist || filenameArtist;
+  const title = String(tags.title || filenameInfo.title || file.name.replace(/\.mp3$/i, '')).trim();
+  if (!metadataArtist && filenameArtist) artistSource = 'FILENAME';
+
   return {
-    title: String(tags.title || '').trim(),
-    artist: String(tags.artist || '').trim(),
+    title,
+    artist,
     album: String(tags.album || '').trim(),
     genre: String(tags.genre || '').trim(),
     artistSource
@@ -1639,7 +1670,7 @@ async function scanSmartImportFiles(files) {
     try {
       const metadata = await readMp3Metadata(file);
       const title = metadata.title || file.name.replace(/\.mp3$/i, '').trim() || file.name;
-      // Missing artist metadata is intentionally NOT guessed from the filename.
+      // Prefer ID3 artist metadata; if absent, use a clearly formatted "Artist - Title" filename.
       const artist = metadata.artist || '';
       smartImportItems.push({ file, title, artist, album: metadata.album, genre: metadata.genre, artistSource: metadata.artistSource || '' });
     } catch (error) {
@@ -1661,10 +1692,12 @@ async function scanSmartImportFiles(files) {
   const albumArtistFallbacks = smartImportItems.filter(item => item.artistSource === 'TPE2' || item.artistSource === 'TP2').length;
   const customArtistFallbacks = smartImportItems.filter(item => item.artistSource === 'TXXX').length;
   const legacyArtistTags = smartImportItems.filter(item => item.artistSource === 'ID3v1').length;
+  const filenameArtistFallbacks = smartImportItems.filter(item => item.artistSource === 'FILENAME').length;
   const detectedSources = [
     albumArtistFallbacks ? `${albumArtistFallbacks} bài đọc từ Album Artist` : '',
     customArtistFallbacks ? `${customArtistFallbacks} bài đọc từ tag ARTIST bổ sung` : '',
-    legacyArtistTags ? `${legacyArtistTags} bài đọc từ ID3v1` : ''
+    legacyArtistTags ? `${legacyArtistTags} bài đọc từ ID3v1` : '',
+    filenameArtistFallbacks ? `${filenameArtistFallbacks} bài nhận diện nghệ sĩ từ tên file` : ''
   ].filter(Boolean).join(' · ');
   setSmartImportStatus(
     `${skipped ? `Đã bỏ qua ${skipped} file không phải MP3. ` : ''}Đã quét xong. ${noArtist} bài thiếu nghệ sĩ sẽ vào playlist “${SMART_UNCLASSIFIED}”.${detectedSources ? ` ${detectedSources}.` : ''}`,
