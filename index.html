@@ -2151,7 +2151,7 @@ window.Lyrics = (() => {
       if (d.type === 'plain') t = 'Lời thường · chưa đồng bộ';
       else {
         const ne = d.lines.filter(l => l.text), k = ne.filter(l => l.words).length;
-        t = k === 0 ? 'Đồng bộ theo dòng' : k === ne.length ? 'Karaoke từng từ' : 'Từng từ một phần · còn lại theo dòng';
+        t = k === 0 ? 'Đồng bộ theo dòng · tô màu ước lượng' : k === ne.length ? 'Karaoke từng từ' : 'Từng từ một phần · còn lại theo dòng';
       }
       if (cur.source) t += ' · ' + cur.source;
     }
@@ -2169,7 +2169,9 @@ window.Lyrics = (() => {
     d.lines.forEach((l, i) => {
       const e = document.createElement('div'); e.className = 'ly-line';
       if (l.words) { e.classList.add('kar'); l.words.forEach(w => { const s = document.createElement('span'); s.className = 'ly-w'; s.textContent = w.s; w.el = s; e.appendChild(s); }); }
-      else e.textContent = l.text || (d.type === 'plain' ? '' : '♪');
+      else if (d.type === 'sync' && l.text) {   // chỉ có mốc theo dòng: tô màu ƯỚC LƯỢNG trong dòng, không phải từng từ thật
+        e.classList.add('kar'); const s = document.createElement('span'); s.className = 'ly-w'; s.textContent = l.text; l.sw = s; e.appendChild(s);
+      } else e.textContent = l.text || (d.type === 'plain' ? '' : '♪');
       if (d.type === 'sync') e.onclick = () => seekTo(i);
       els.push(e); box.appendChild(e);
     });
@@ -2198,6 +2200,12 @@ window.Lyrics = (() => {
     if (i !== idx) setActive(i);
     const w = i >= 0 && cur.data.lines[i].words;
     if (w) w.forEach(x => { const p = Math.min(1, Math.max(0, (t - x.t) / Math.max(1, x.e - x.t))); x.el.style.setProperty('--p', (p * 100).toFixed(1) + '%'); });
+    const L = i >= 0 && cur.data.lines[i];
+    if (L && L.sw) {   // ước lượng thời lượng hát: theo số ký tự, không vượt quá khoảng cách tới dòng kế
+      const nx = cur.data.lines[i + 1], gap = nx ? nx.t - L.t : 4000;
+      const dur = Math.max(300, Math.min(gap * 0.95, Math.max(1200, L.text.length * 85)));
+      L.sw.style.setProperty('--p', (Math.min(1, Math.max(0, (t - L.t) / dur)) * 100).toFixed(1) + '%');
+    }
     if (!au.paused) raf = requestAnimationFrame(tick);
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
