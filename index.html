@@ -230,6 +230,171 @@ input[type=range]{accent-color:var(--pink);min-width:0;cursor:pointer}
   .auth-card{grid-template-columns:1fr;max-width:460px;min-height:0}.auth-visual{min-height:220px;padding:25px}.auth-note h1{font-size:30px;margin:12px 0 8px}.auth-note p{font-size:11px}.auth-wave{height:40px;margin-top:12px}.auth-form-wrap{padding:30px 26px 34px}.auth-form-wrap h2{font-size:23px}.auth-form-wrap .sub{margin-bottom:17px}
 }
 @media(max-width:390px){.topbar{gap:8px}.brand-name{font-size:14px}.brand-mark{width:34px;height:34px}.search-wrap{min-width:0}.hero-art{width:78px}.hero-disc{width:77px;height:77px}.stat-card{display:block}.stat-icon{margin-bottom:8px}.track-tabs{gap:2px}.track-tab{padding:7px 8px;font-size:9px}}
+
+/* ===== MY SOUND DARK PINK THEME ===== */
+:root {
+  color-scheme: dark;
+  --bg: #101014;
+  --surface: #19171f;
+  --surface-soft: #211d27;
+  --surface-pink: #30202d;
+  --text: #f7edf4;
+  --muted: #b5a6b2;
+  --muted-2: #928391;
+  --border: #342c38;
+  --pink: #ff4f9a;
+  --pink-dark: #e93683;
+  --pink-deep: #ca286d;
+  --pink-pale: #382333;
+}
+
+/* Background */
+body {
+  background: #101014;
+  color: #f7edf4;
+}
+
+/* Login */
+#auth {
+  background:
+    radial-gradient(circle at 12% 12%, #392033 0, transparent 35%),
+    radial-gradient(circle at 90% 82%, #321b2c 0, transparent 32%),
+    #101014;
+}
+
+.auth-card,
+.auth-form-wrap {
+  background: #19171f;
+  border-color: #342c38;
+}
+
+.field {
+  background: #24202a;
+  color: #fff;
+  border-color: #413543;
+}
+
+/* Header */
+.topbar {
+  background: rgba(22,20,27,.92);
+  border-color: #342c38;
+}
+
+#searchInput {
+  background: #24202a;
+  color: #fff;
+  border-color: #413543;
+}
+
+/* Sidebar */
+.sidebar {
+  border-color: #342c38;
+}
+
+.side-link,
+.side-playlist {
+  color: #c7bac5;
+}
+
+.side-link:hover,
+.side-playlist:hover,
+.side-playlist.active {
+  background: #382333;
+  color: #ff70ad;
+}
+
+.side-link.active {
+  background: #402638;
+  color: #ff70ad;
+}
+
+.side-bottom {
+  background: linear-gradient(145deg,#30202d,#251b29);
+  border-color: #493044;
+}
+
+/* Main cards */
+.stat-card,
+.track-list {
+  background: #19171f;
+  border-color: #342c38;
+}
+
+.track-list-head {
+  border-color: #342c38;
+  color: #a99aa8;
+}
+
+.row {
+  border-color: #302935;
+}
+
+.row:hover {
+  background: #26202b;
+}
+
+.row.cur {
+  background: #382333;
+}
+
+.track-sub,
+.track-playlist {
+  color: #b5a6b2;
+}
+
+/* Buttons */
+.btn {
+  background: #24202a;
+  color: #f7edf4;
+  border-color: #413543;
+}
+
+.btn:hover {
+  background: #302431;
+  border-color: #e93683;
+}
+
+.btn-primary {
+  background: #ff4f9a;
+  color: #fff;
+  border-color: #ff4f9a;
+}
+
+/* Select and empty states */
+.sort-select {
+  background: #24202a;
+  color: #f7edf4;
+  border-color: #413543;
+}
+
+.empty-icon {
+  background: #382333;
+}
+
+/* Music player */
+.player {
+  background: rgba(22,20,27,.96);
+  border-color: #342c38;
+  box-shadow: 0 -9px 30px rgba(0,0,0,.3);
+}
+
+.ib {
+  color: #c5b6c3;
+}
+
+.ib.on {
+  background: #382333;
+  color: #ff70ad;
+}
+
+/* Mobile playlist */
+@media(max-width:760px) {
+  .side-playlist {
+    background: #211d27;
+    border-color: #413543;
+    color: #f7edf4;
+  }
+}
 </style>
 </head>
 <body>
