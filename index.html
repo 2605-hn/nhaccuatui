@@ -554,6 +554,82 @@ body {
   #ambientPetLayer { display: none !important; }
 }
 
+
+/* ===== SMART IMPORT MODAL ===== */
+.smart-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:22px}
+.smart-modal.open{display:flex}
+.smart-modal-backdrop{position:absolute;inset:0;background:rgba(5,4,9,.76);backdrop-filter:blur(8px)}
+.smart-dialog{position:relative;z-index:1;width:min(720px,100%);max-height:min(88vh,820px);overflow:auto;padding:25px;border-radius:22px;border:1px solid #443344;background:linear-gradient(160deg,#211b26,#17151c 68%);color:#f7edf4;box-shadow:0 28px 90px rgba(0,0,0,.55)}
+.smart-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.smart-dialog-head h2{font-size:24px;letter-spacing:-.7px;margin:7px 0 6px}
+.smart-dialog-head p{font-size:12px;color:#b8aab7;line-height:1.65;margin:0;max-width:560px}
+.smart-close{flex:none;color:#d6c7d3}
+.smart-dropzone{min-height:148px;padding:23px 16px;border:1.5px dashed #76506a;border-radius:17px;background:linear-gradient(145deg,rgba(255,79,154,.10),rgba(255,255,255,.025));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;cursor:pointer;transition:.18s ease}
+.smart-dropzone:hover{border-color:#ff70ad;background:rgba(255,79,154,.13)}
+.smart-drop-icon{width:39px;height:39px;border-radius:13px;background:#48283b;color:#ff8fbd;display:grid;place-items:center;font-size:23px;font-weight:900;margin-bottom:2px}
+.smart-dropzone strong{font-size:14px}
+.smart-dropzone span:not(.smart-drop-icon){font-size:11px;color:#c4b5c1}
+.smart-dropzone small{font-size:10px;color:#978895;line-height:1.5}
+.smart-import-summary{margin:16px 0 10px;color:#f5dce9;font-size:12px;font-weight:750}
+.smart-import-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:230px;overflow:auto}
+.smart-group-card{min-width:0;padding:12px 13px;border:1px solid #3c303e;border-radius:13px;background:#201b25}
+.smart-group-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.smart-group-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;color:#fff0f7}
+.smart-group-count{flex:none;border-radius:999px;padding:3px 8px;background:#49263c;color:#ff9fc6;font-size:10px;font-weight:800}
+.smart-group-files{font-size:10px;line-height:1.55;color:#a99aa8;overflow-wrap:anywhere}
+.smart-progress-wrap{margin-top:16px;padding:13px;border-radius:13px;background:#211b26;border:1px solid #453346}
+.smart-progress-copy{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#d9cbd6;margin-bottom:9px}
+.smart-progress-copy strong{color:#ff88ba}
+.smart-progress-track{height:8px;border-radius:999px;background:#3a2d3a;overflow:hidden}
+.smart-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#e93683,#ff88ba);border-radius:999px;transition:width .18s ease}
+.smart-import-status{min-height:18px;margin-top:10px;color:#b9aab7;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.smart-import-status.error{color:#ff9ba9}
+.smart-import-status.success{color:#83ddb5}
+.smart-import-note{display:flex;flex-direction:column;gap:5px;padding:12px 14px;margin-top:14px;border:1px solid #382d3a;border-radius:13px;background:rgba(255,255,255,.025);color:#b9acb8;font-size:10px;line-height:1.55}
+.smart-import-note strong{color:#f5dce9;font-size:11px;margin-bottom:2px}
+.smart-import-note b{color:#ff9fc6}
+.smart-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;padding-top:15px;border-top:1px solid #382d3a}
+.smart-dialog .btn{background:#2b2330;color:#f7edf4;border-color:#49374a}
+.smart-dialog .btn-primary{background:#ff4f9a;border-color:#ff4f9a;color:#fff}
+.smart-dialog .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.smart-dialog .btn-primary:disabled{background:#b94b7c;border-color:#b94b7c}
+@media(max-width:600px){
+  .smart-modal{padding:10px;align-items:flex-end}
+  .smart-dialog{max-height:92vh;padding:19px 15px;border-radius:20px 20px 14px 14px}
+  .smart-dialog-head h2{font-size:21px}
+  .smart-import-groups{grid-template-columns:1fr;max-height:190px}
+  .smart-dropzone{min-height:128px}
+  .smart-dialog-actions .btn{flex:1}
+}
+
+
+/* ===== ALL TRACKS + DAILY MIX ===== */
+.side-nav-group{display:grid;gap:5px;margin-bottom:2px}
+.daily-mix-panel{position:relative;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:21px 23px;margin:0 0 23px;border-radius:19px;border:1px solid rgba(255,111,173,.22);background:radial-gradient(circle at 88% 35%,rgba(255,79,154,.18),transparent 30%),linear-gradient(120deg,#241b29,#19161f 72%);overflow:hidden}
+.daily-mix-copy{min-width:0;position:relative;z-index:1}
+.daily-mix-copy h2{font-size:20px;letter-spacing:-.6px;margin:6px 0 5px;color:#fff1f7}
+.daily-mix-copy p{font-size:11px;line-height:1.6;color:#b9aab7;margin:0;max-width:560px}
+.daily-mix-meta{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.daily-mix-meta span{font-size:10px;color:#f2c8dc;background:#3a2637;border:1px solid #543448;border-radius:999px;padding:5px 9px}
+.daily-mix-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.daily-mix-actions .btn{font-size:11px;padding:9px 11px}
+.daily-mix-art{width:95px;height:95px;flex:none;border-radius:50%;display:grid;place-items:center;color:#ff9fc6;background:radial-gradient(circle,#512a43 0 26%,#241c29 27% 48%,#3c2639 49% 51%,#211a25 52% 100%);box-shadow:inset 0 0 0 5px rgba(255,255,255,.05),0 9px 28px rgba(0,0,0,.28);font-size:35px;position:relative}
+.daily-mix-art:after{content:"";position:absolute;inset:-8px;border:1px solid rgba(255,112,173,.24);border-radius:50%;}
+.daily-mix-actions .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.daily-mix-actions .btn-soft{background:#3a2637;color:#ff9fc6;border-color:#533447}
+@media(max-width:760px){
+  .sidebar .side-nav-group{display:flex;gap:7px;overflow-x:auto;padding:0 0 9px;scrollbar-width:none}
+  .sidebar .side-nav-group .side-link{display:flex;flex:none;height:36px;margin:0;padding:0 12px;font-size:10px;background:#211d27;border:1px solid #413543;color:#c7bac5}
+  .sidebar .side-nav-group .side-link.active{background:#402638;border-color:#693c58;color:#ff83b8}
+  .daily-mix-panel{padding:17px 15px;gap:9px;border-radius:16px;margin-bottom:19px}
+  .daily-mix-copy h2{font-size:17px}
+  .daily-mix-copy p{font-size:10px}
+  .daily-mix-art{width:58px;height:58px;font-size:23px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.05)}
+  .daily-mix-art:after{inset:-5px}
+  .daily-mix-actions{gap:6px}
+  .daily-mix-actions .btn{font-size:10px;padding:8px 9px}
+}
+
 </style>
 </head>
 <body>
@@ -609,10 +685,16 @@ body {
   <div class="app-layout">
     <aside class="sidebar">
       <div class="side-label">MENU</div>
-      <button class="side-link active" id="navLibrary">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 4v16M12 8h4M12 12h4M12 16h3"/></svg>
-        Thư viện của tôi
-      </button>
+      <div class="side-nav-group">
+        <button class="side-link active" id="navLibrary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 4v16M12 8h4M12 12h4M12 16h3"/></svg>
+          Tất cả bài hát
+        </button>
+        <button class="side-link" id="navDailyMix">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l10 10h3M17 17h3v-3M4 17h3l3-3M14 10l3-3h3M17 7h3v3"/><path d="M4 7h3"/></svg>
+          Hôm nay nghe gì?
+        </button>
+      </div>
       <div class="side-divider"></div>
       <div class="side-label">PLAYLIST CỦA TÔI</div>
       <div class="side-playlists" id="chips"></div>
@@ -636,6 +718,7 @@ body {
         </div>
         <div class="heading-actions">
           <button class="btn btn-soft own" id="newPlBtn">＋ Playlist mới</button>
+          <button class="btn btn-soft own" id="smartImportBtn">✦ Nhập nhạc thông minh</button>
           <button class="btn btn-primary own" id="addBtn">↑ Thêm bài hát</button>
         </div>
       </section>
@@ -663,8 +746,23 @@ body {
         </div>
         <div class="stat-card">
           <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M5 12h14M8 17h8"/></svg></div>
-          <div><div class="stat-value" id="currentTrackCount">0</div><div class="stat-label">Bài hát trong playlist này</div></div>
+          <div><div class="stat-value" id="currentTrackCount">0</div><div class="stat-label" id="currentTrackLabel">Bài hát trong thư viện</div></div>
         </div>
+      </section>
+
+      <section class="daily-mix-panel hide" id="dailyMixPanel" aria-labelledby="dailyMixTitle">
+        <div class="daily-mix-copy">
+          <div class="eyebrow">MY SOUND · DAILY MIX</div>
+          <h2 id="dailyMixTitle">Hôm nay nghe gì?</h2>
+          <p id="dailyMixCaption">Một danh sách ngẫu nhiên được chọn từ toàn bộ thư viện nhạc của bạn.</p>
+          <div class="daily-mix-meta"><span id="dailyMixDate">Gợi ý hôm nay</span><span id="dailyMixCount">0 bài gợi ý</span></div>
+          <div class="daily-mix-actions">
+            <button class="btn btn-primary" id="dailyPlayBtn">▶ Phát gợi ý hôm nay</button>
+            <button class="btn" id="dailyShuffleAllBtn">⤨ Trộn toàn bộ thư viện</button>
+            <button class="btn btn-soft" id="dailyRerollBtn">↻ Đổi gợi ý</button>
+          </div>
+        </div>
+        <div class="daily-mix-art" aria-hidden="true">♫</div>
       </section>
 
       <section class="library-toolbar">
@@ -680,7 +778,7 @@ body {
 
       <section class="track-controls">
         <div class="track-tabs">
-          <button class="track-tab active" id="tabAll">Tất cả bài hát</button>
+          <button class="track-tab active" id="tabAll">Danh sách hiện tại</button>
           <button class="track-tab" id="tabSearch" style="display:none">Kết quả tìm kiếm</button>
         </div>
         <select class="sort-select" id="sortSelect" aria-label="Sắp xếp bài hát">
@@ -723,6 +821,49 @@ body {
   </footer>
 </div>
 
+<!-- SMART IMPORT: reads MP3 ID3 tags locally, then groups uploads by artist. -->
+<div id="smartImportModal" class="smart-modal" aria-hidden="true">
+  <div class="smart-modal-backdrop" id="smartImportBackdrop"></div>
+  <section class="smart-dialog" role="dialog" aria-modal="true" aria-labelledby="smartImportTitle">
+    <header class="smart-dialog-head">
+      <div>
+        <div class="eyebrow">MY SOUND · SMART IMPORT</div>
+        <h2 id="smartImportTitle">Nhập nhạc thông minh</h2>
+        <p>Chọn nhiều file MP3 một lần. MY SOUND sẽ đọc nghệ sĩ từ metadata và tự gom vào playlist tương ứng.</p>
+      </div>
+      <button class="icon-btn smart-close" id="smartImportClose" type="button" aria-label="Đóng">✕</button>
+    </header>
+
+    <label class="smart-dropzone" for="smartImportFiles" id="smartDropzone">
+      <span class="smart-drop-icon">♫</span>
+      <strong>Chọn các file MP3</strong>
+      <span>Kéo thả chưa cần thiết — bấm để chọn nhiều bài cùng lúc</span>
+      <small>Đọc metadata ngay trên trình duyệt · Không gửi file đi nơi khác ngoài kho nhạc Supabase</small>
+    </label>
+    <input type="file" id="smartImportFiles" accept=".mp3,audio/mpeg" multiple hidden>
+
+    <div id="smartImportSummary" class="smart-import-summary">Chưa chọn file nào.</div>
+    <div id="smartImportGroups" class="smart-import-groups" aria-live="polite"></div>
+
+    <div id="smartImportProgressWrap" class="smart-progress-wrap hide">
+      <div class="smart-progress-copy"><span id="smartImportProgressText">Đang chuẩn bị...</span><strong id="smartImportProgressPercent">0%</strong></div>
+      <div class="smart-progress-track"><div id="smartImportProgressBar" class="smart-progress-bar"></div></div>
+    </div>
+    <div id="smartImportStatus" class="smart-import-status" role="status" aria-live="polite"></div>
+
+    <div class="smart-import-note">
+      <strong>Quy tắc phân loại</strong>
+      <span>• Có nghệ sĩ trong ID3: đưa vào playlist theo tên nghệ sĩ và dùng lại playlist đã có.</span>
+      <span>• Thiếu nghệ sĩ: tự đưa vào playlist <b>Chưa phân loại</b>.</span>
+      <span>• Thiếu tên bài: dùng tên file MP3. Không cần sửa database hay chạy SQL.</span>
+    </div>
+
+    <footer class="smart-dialog-actions">
+      <button class="btn" id="smartImportCancel" type="button">Đóng</button>
+      <button class="btn btn-primary" id="smartImportConfirm" type="button" disabled>Quét file trước</button>
+    </footer>
+  </section>
+</div>
 
 <!-- Decorative roaming cat. It never captures clicks or keyboard input. -->
 <div id="ambientPetLayer" aria-hidden="true">
@@ -746,6 +887,9 @@ const sb = supabase.createClient(SB_URL, SB_KEY);
 let pls = [], trs = [], view = null, queue = [], qi = -1;
 let shuf = false, rep = false, owner = false, currentUserId = null;
 let searchQuery = '', sortMode = 'position', loading = false;
+let viewMode = 'all'; // 'all' | 'playlist' | 'daily'
+let dailyMixCacheKey = '', dailyMixCache = [], dailyFallbackNonce = 0;
+let smartImportItems = [], smartImportBusy = false, smartImportScanning = false, smartImportFinished = false;
 
 const fmt = seconds => {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -850,17 +994,88 @@ async function load() {
   }
 }
 
-function getVisibleTracks() {
-  let tracks = searchQuery
-    ? trs.filter(track => `${track.name || ''} ${pls.find(p => p.id === track.playlist_id)?.name || ''}`.toLocaleLowerCase('vi').includes(searchQuery))
-    : mine();
-
-  if (sortMode === 'name') tracks = [...tracks].sort((a,b) => (a.name || '').localeCompare(b.name || '', 'vi'));
-  else if (sortMode === 'newest') tracks = [...tracks].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-  else tracks = [...tracks].sort((a,b) => (a.position ?? 0) - (b.position ?? 0) || new Date(a.created_at || 0) - new Date(b.created_at || 0));
-  return tracks;
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
+function dailyNonceKey() {
+  return `mysound-daily-mix:${currentUserId || 'guest'}:${localDateKey()}`;
+}
+
+function getDailyNonce() {
+  try { return Number(localStorage.getItem(dailyNonceKey()) || 0) || 0; }
+  catch (_) { return dailyFallbackNonce; }
+}
+
+function seededShuffle(items, seedText) {
+  let seed = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    seed ^= seedText.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  const random = () => {
+    seed = (seed + 0x6D2B79F5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function getDailyTracks() {
+  const stableTracks = [...trs].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const signature = stableTracks.map(track => track.id).join('|');
+  const key = `${localDateKey()}|${currentUserId || 'guest'}|${getDailyNonce()}|${signature}`;
+  if (key !== dailyMixCacheKey) {
+    dailyMixCacheKey = key;
+    const mixed = seededShuffle(stableTracks, key);
+    dailyMixCache = mixed.slice(0, Math.min(12, mixed.length));
+  }
+  return dailyMixCache;
+}
+
+function rerollDailyMix() {
+  const key = dailyNonceKey();
+  const next = getDailyNonce() + 1;
+  try { localStorage.setItem(key, String(next)); }
+  catch (_) { dailyFallbackNonce = next; /* Keep reroll usable if storage is unavailable. */ }
+  dailyMixCacheKey = '';
+  render();
+}
+
+function getVisibleTracks() {
+  let tracks;
+  if (searchQuery) {
+    tracks = trs.filter(track => {
+      const playlistName = pls.find(p => p.id === track.playlist_id)?.name || '';
+      return `${track.name || ''} ${playlistName}`.toLocaleLowerCase('vi').includes(searchQuery);
+    });
+  } else if (viewMode === 'playlist') {
+    tracks = mine();
+  } else if (viewMode === 'daily') {
+    tracks = getDailyTracks();
+  } else {
+    tracks = trs;
+  }
+
+  // Keep the daily recommendations in their seeded random order; normal
+  // sorting remains available in all-tracks, playlist, and search views.
+  if (viewMode !== 'daily' || searchQuery) {
+    if (sortMode === 'name') tracks = [...tracks].sort((a,b) => (a.name || '').localeCompare(b.name || '', 'vi'));
+    else if (sortMode === 'newest') tracks = [...tracks].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    else tracks = [...tracks].sort((a,b) => (a.position ?? 0) - (b.position ?? 0) || new Date(a.created_at || 0) - new Date(b.created_at || 0));
+  }
+  return tracks;
+}
 function waveformMarkup(name, count = 43) {
   let seed = 0;
   for (let i = 0; i < name.length; i++) seed = (seed * 31 + name.charCodeAt(i)) >>> 0;
@@ -876,28 +1091,51 @@ function waveformMarkup(name, count = 43) {
 function render() {
   const chips = $('chips');
   chips.innerHTML = '';
-  pls.forEach((playlist, index) => {
+  pls.forEach(playlist => {
     const button = document.createElement('button');
-    button.className = 'side-playlist' + (playlist.id === view ? ' active' : '');
+    button.className = 'side-playlist' + (viewMode === 'playlist' && playlist.id === view ? ' active' : '');
     button.innerHTML = `<span class="mini-dot"></span><span>${escapeHtml(playlist.name)}</span>`;
     button.title = playlist.name;
     button.onclick = () => {
       view = playlist.id;
+      viewMode = 'playlist';
       render();
       setMessage('');
     };
     chips.appendChild(button);
   });
 
-  const activePlaylist = pls.find(playlist => playlist.id === view);
+  const activePlaylist = viewMode === 'playlist' ? pls.find(playlist => playlist.id === view) : null;
+  const isDailyPage = viewMode === 'daily' && !searchQuery;
+  const dailyTracks = isDailyPage ? getDailyTracks() : [];
   const visibleTracks = getVisibleTracks();
-  $('plName').textContent = searchQuery ? 'Kết quả tìm kiếm' : (activePlaylist?.name || (owner ? 'Tạo playlist đầu tiên' : 'Thư viện nhạc'));
-  $('libraryCaption').textContent = searchQuery
-    ? `Tìm thấy ${visibleTracks.length} bài hát trong thư viện.`
-    : `${visibleTracks.length} bài hát trong playlist này.`;
+
+  $('navLibrary').classList.toggle('active', viewMode === 'all');
+  $('navDailyMix').classList.toggle('active', viewMode === 'daily');
+  $('dailyMixPanel').classList.toggle('hide', !isDailyPage);
+  $('dailyMixCaption').textContent = trs.length
+    ? `Từ ${trs.length} bài hát trong thư viện, MY SOUND chọn ngẫu nhiên tối đa 12 bài cho hôm nay. Gợi ý tự đổi sang ngày mới.`
+    : 'Thêm nhạc vào thư viện để MY SOUND chọn vài giai điệu cho hôm nay.';
+  $('dailyMixDate').textContent = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  $('dailyMixCount').textContent = `${dailyTracks.length} bài gợi ý`;
+  $('dailyPlayBtn').disabled = !dailyTracks.length;
+  $('dailyShuffleAllBtn').disabled = !trs.length;
+  $('dailyRerollBtn').disabled = !trs.length;
+
+  if (searchQuery) $('plName').textContent = 'Kết quả tìm kiếm';
+  else if (viewMode === 'daily') $('plName').textContent = 'Gợi ý hôm nay';
+  else if (viewMode === 'all') $('plName').textContent = 'Tất cả bài hát';
+  else $('plName').textContent = activePlaylist?.name || (owner ? 'Tạo playlist đầu tiên' : 'Thư viện nhạc');
+
+  if (searchQuery) $('libraryCaption').textContent = `Tìm thấy ${visibleTracks.length} bài hát trong toàn bộ thư viện.`;
+  else if (viewMode === 'daily') $('libraryCaption').textContent = `${visibleTracks.length} bài được chọn ngẫu nhiên từ toàn bộ thư viện hôm nay.`;
+  else if (viewMode === 'all') $('libraryCaption').textContent = `Toàn bộ ${visibleTracks.length} bài hát trong thư viện của bạn.`;
+  else $('libraryCaption').textContent = `${visibleTracks.length} bài hát trong playlist này.`;
+
   $('totalTracks').textContent = trs.length;
   $('totalPlaylists').textContent = pls.length;
-  $('currentTrackCount').textContent = searchQuery ? visibleTracks.length : mine().length;
+  $('currentTrackCount').textContent = searchQuery ? visibleTracks.length : (viewMode === 'daily' ? dailyTracks.length : viewMode === 'all' ? trs.length : mine().length);
+  $('currentTrackLabel').textContent = searchQuery ? 'Kết quả tìm kiếm' : viewMode === 'daily' ? 'Gợi ý hôm nay' : viewMode === 'all' ? 'Tổng số bài hát' : 'Bài hát trong playlist này';
   $('tabSearch').style.display = searchQuery ? 'inline-flex' : 'none';
   $('tabAll').classList.toggle('active', !searchQuery);
   $('tabSearch').classList.toggle('active', !!searchQuery);
@@ -908,9 +1146,19 @@ function render() {
   list.innerHTML = '';
   if (!visibleTracks.length) {
     const isSearching = !!searchQuery;
-    const heading = isSearching ? 'Không tìm thấy bài hát' : 'Playlist này đang trống';
-    const detail = isSearching ? 'Thử một từ khóa khác để tìm trong thư viện nhạc.' : (owner ? 'Thêm những bài hát yêu thích từ máy tính để bắt đầu bộ sưu tập của bạn.' : 'Playlist này chưa có bài hát nào.');
-    list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>${heading}</h3><p>${detail}</p>${owner && !isSearching ? '<button class="btn btn-primary" onclick="document.getElementById(\'addBtn\').click()">↑ Thêm bài hát</button>' : ''}</div>`;
+    let heading = 'Playlist này đang trống';
+    let detail = owner ? 'Thêm những bài hát yêu thích từ máy tính để bắt đầu bộ sưu tập của bạn.' : 'Playlist này chưa có bài hát nào.';
+    if (isSearching) {
+      heading = 'Không tìm thấy bài hát';
+      detail = 'Thử một từ khóa khác để tìm trong toàn bộ thư viện nhạc.';
+    } else if (viewMode === 'all') {
+      heading = 'Thư viện của bạn đang trống';
+      detail = owner ? 'Thêm nhạc hoặc dùng Nhập nhạc thông minh để đưa nhiều MP3 vào cùng lúc.' : 'Thư viện này chưa có bài hát nào.';
+    } else if (viewMode === 'daily') {
+      heading = 'Chưa có nhạc để gợi ý';
+      detail = 'Khi thư viện có bài hát, MY SOUND sẽ chọn ngẫu nhiên vài bài cho bạn mỗi ngày.';
+    }
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>${heading}</h3><p>${detail}</p>${owner && !isSearching && viewMode !== 'daily' ? '<button class="btn btn-primary" onclick="document.getElementById(\'addBtn\').click()">↑ Thêm bài hát</button>' : ''}</div>`;
     return;
   }
 
@@ -919,14 +1167,11 @@ function render() {
     const isCurrent = track.id === queue[qi] && !au.paused;
     row.className = 'row' + (track.id === queue[qi] ? ' cur' : '');
     const playlistName = pls.find(playlist => playlist.id === track.playlist_id)?.name || 'Playlist';
-    const coverClass = `cover-${index % 6}`;
     row.innerHTML = `
       <div class="track-index"><span>${isCurrent ? '♫' : String(index + 1).padStart(2, '0')}</span></div>
       <div class="track-cell">
-  <div class="track-text">
-    <div class="track-name" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div>
-  </div>
-</div>
+        <div class="track-text"><div class="track-name" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div></div>
+      </div>
       ${waveformMarkup(track.name)}
       <div class="track-playlist">${escapeHtml(playlistName)}</div>
       <div class="track-actions">
@@ -948,7 +1193,6 @@ function render() {
     list.appendChild(row);
   });
 }
-
 async function deleteTrack(track) {
   if (!owner || !track) return;
   if (!confirm(`Xóa bài hát “${track.name}” khỏi thư viện?`)) return;
@@ -1003,6 +1247,7 @@ async function newPl() {
     return;
   }
   view = data.id;
+  viewMode = 'playlist';
   await load();
   setMessage('Đã tạo playlist mới.', 'success');
 }
@@ -1028,6 +1273,7 @@ $('delPl').onclick = async () => {
     return;
   }
   view = null;
+  viewMode = 'all';
   queue = queue.filter(id => !trs.some(track => track.playlist_id === playlist.id && track.id === id));
   qi = Math.min(qi, queue.length - 1);
   await load();
@@ -1091,6 +1337,430 @@ $('file').onchange = async event => {
   else setMessage('Chưa có bài hát nào được tải lên.', 'error');
 };
 
+// ===== SMART IMPORT: MP3 ID3 metadata -> artist playlists =====
+const SMART_UNCLASSIFIED = 'Chưa phân loại';
+const smartEl = id => $('smartImport' + id);
+
+function normalizePlaylistName(name) {
+  return String(name || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+}
+
+function readBE32(bytes, offset) {
+  return (((bytes[offset] || 0) << 24) >>> 0) +
+    ((bytes[offset + 1] || 0) << 16) +
+    ((bytes[offset + 2] || 0) << 8) +
+    (bytes[offset + 3] || 0);
+}
+
+function readSynchsafe32(bytes, offset) {
+  return ((bytes[offset] & 0x7f) << 21) |
+    ((bytes[offset + 1] & 0x7f) << 14) |
+    ((bytes[offset + 2] & 0x7f) << 7) |
+    (bytes[offset + 3] & 0x7f);
+}
+
+function decodeID3Text(frameBytes) {
+  if (!frameBytes || frameBytes.length < 2) return '';
+  const encoding = frameBytes[0];
+  const payload = frameBytes.subarray(1);
+  try {
+    let text = '';
+    if (encoding === 0) {
+      text = new TextDecoder('windows-1252').decode(payload);
+    } else if (encoding === 1) {
+      if (payload.length >= 2 && payload[0] === 0xff && payload[1] === 0xfe) {
+        text = new TextDecoder('utf-16le').decode(payload.subarray(2));
+      } else if (payload.length >= 2 && payload[0] === 0xfe && payload[1] === 0xff) {
+        text = new TextDecoder('utf-16be').decode(payload.subarray(2));
+      } else {
+        text = new TextDecoder('utf-16le').decode(payload);
+      }
+    } else if (encoding === 2) {
+      text = new TextDecoder('utf-16be').decode(payload);
+    } else if (encoding === 3) {
+      text = new TextDecoder('utf-8').decode(payload);
+    } else {
+      text = new TextDecoder('utf-8').decode(payload);
+    }
+    return text.replace(/^\uFEFF/, '').replace(/\u0000+/g, ' / ').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/\s+/g, ' ').trim();
+  } catch (error) {
+    console.warn('Không giải mã được ID3 text frame:', error);
+    return '';
+  }
+}
+
+function parseID3v2(bytes) {
+  const result = { title: '', artist: '', album: '', genre: '' };
+  if (!bytes || bytes.length < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return result;
+  const version = bytes[3];
+  if (version < 2 || version > 4) return result;
+  const tagSize = readSynchsafe32(bytes, 6);
+  const tagEnd = Math.min(bytes.length, 10 + tagSize);
+  let offset = 10;
+  const frameHeaderSize = version === 2 ? 6 : 10;
+  const idLength = version === 2 ? 3 : 4;
+
+  // Skip the optional extended header when present.
+  if (version >= 3 && (bytes[5] & 0x40) && offset + 4 <= tagEnd) {
+    const extSize = version === 4 ? readSynchsafe32(bytes, offset) : readBE32(bytes, offset);
+    offset += version === 4 ? Math.max(4, extSize) : 4 + extSize;
+  }
+
+  const frameMap = version === 2
+    ? { TT2: 'title', TP1: 'artist', TAL: 'album', TCO: 'genre' }
+    : { TIT2: 'title', TPE1: 'artist', TALB: 'album', TCON: 'genre' };
+
+  while (offset + frameHeaderSize <= tagEnd) {
+    const idBytes = bytes.subarray(offset, offset + idLength);
+    const frameId = String.fromCharCode(...idBytes);
+    if (!frameId || /^\x00+$/.test(frameId)) break;
+    if (!/^[A-Z0-9]{3,4}$/.test(frameId)) break;
+
+    let frameSize;
+    let formatFlags = 0;
+    if (version === 2) {
+      frameSize = (bytes[offset + 3] << 16) | (bytes[offset + 4] << 8) | bytes[offset + 5];
+    } else {
+      frameSize = version === 4 ? readSynchsafe32(bytes, offset + 4) : readBE32(bytes, offset + 4);
+      formatFlags = bytes[offset + 9] || 0;
+    }
+    if (!Number.isFinite(frameSize) || frameSize <= 0) break;
+    const dataStart = offset + frameHeaderSize;
+    const dataEnd = dataStart + frameSize;
+    if (dataEnd > tagEnd || dataEnd > bytes.length) break;
+
+    const field = frameMap[frameId];
+    // Skip compressed/encrypted frames; regular text frames are decoded locally.
+    const blocked = version === 3 ? !!(formatFlags & 0xc0) : version === 4 ? !!(formatFlags & 0x0c) : false;
+    if (field && !blocked && !result[field]) {
+      result[field] = decodeID3Text(bytes.subarray(dataStart, dataEnd));
+    }
+    offset = dataEnd;
+    if (result.title && result.artist && result.album && result.genre) break;
+  }
+  return result;
+}
+
+function decodeID3v1Field(bytes, start, length) {
+  return new TextDecoder('windows-1252').decode(bytes.subarray(start, start + length))
+    .replace(/\u0000/g, '').trim();
+}
+
+async function readMp3Metadata(file) {
+  // Only read a small leading slice for ID3v2 and the final 128 bytes for ID3v1.
+  // The audio file itself is uploaded unchanged after this local metadata scan.
+  const head = new Uint8Array(await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).arrayBuffer());
+  const tags = parseID3v2(head);
+  if ((!tags.title || !tags.artist) && file.size >= 128) {
+    const tail = new Uint8Array(await file.slice(file.size - 128, file.size).arrayBuffer());
+    if (tail.length === 128 && tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
+      if (!tags.title) tags.title = decodeID3v1Field(tail, 3, 30);
+      if (!tags.artist) tags.artist = decodeID3v1Field(tail, 33, 30);
+      if (!tags.album) tags.album = decodeID3v1Field(tail, 63, 30);
+    }
+  }
+  return {
+    title: String(tags.title || '').trim(),
+    artist: String(tags.artist || '').trim(),
+    album: String(tags.album || '').trim(),
+    genre: String(tags.genre || '').trim()
+  };
+}
+
+function groupSmartImportItems(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const label = item.artist || SMART_UNCLASSIFIED;
+    const key = normalizePlaylistName(label);
+    if (!groups.has(key)) groups.set(key, { name: label, items: [] });
+    groups.get(key).items.push(item);
+  }
+  return [...groups.values()];
+}
+
+function renderSmartImportGroups(items) {
+  const container = smartEl('Groups');
+  container.replaceChildren();
+  const groups = groupSmartImportItems(items);
+  for (const group of groups) {
+    const card = document.createElement('div');
+    card.className = 'smart-group-card';
+    const top = document.createElement('div');
+    top.className = 'smart-group-top';
+    const name = document.createElement('div');
+    name.className = 'smart-group-name';
+    name.textContent = group.name;
+    const count = document.createElement('span');
+    count.className = 'smart-group-count';
+    count.textContent = `${group.items.length} bài`;
+    top.append(name, count);
+    const files = document.createElement('div');
+    files.className = 'smart-group-files';
+    const examples = group.items.slice(0, 2).map(item => item.title);
+    files.textContent = examples.join(' · ') + (group.items.length > 2 ? ` · và ${group.items.length - 2} bài khác` : '');
+    card.append(top, files);
+    container.appendChild(card);
+  }
+  const unclassified = items.filter(item => !item.artist).length;
+  const artistCount = groups.length - (unclassified ? 1 : 0);
+  smartEl('Summary').textContent = `${items.length} file MP3 · ${artistCount} nhóm nghệ sĩ · ${unclassified} bài chưa có nghệ sĩ`;
+  return groups;
+}
+
+function setSmartImportStatus(message, type = '') {
+  const status = smartEl('Status');
+  status.textContent = message;
+  status.className = 'smart-import-status' + (type ? ` ${type}` : '');
+}
+
+function setSmartImportProgress(done, total, label = '') {
+  const percent = total ? Math.round(done / total * 100) : 0;
+  smartEl('ProgressBar').style.width = `${percent}%`;
+  smartEl('ProgressPercent').textContent = `${percent}%`;
+  smartEl('ProgressText').textContent = label || `Đã xử lý ${done}/${total} file`;
+}
+
+function openSmartImporter() {
+  if (!owner || smartImportBusy) return;
+  smartImportItems = [];
+  smartImportFinished = false;
+  smartEl('Files').value = '';
+  smartEl('Groups').replaceChildren();
+  smartEl('Summary').textContent = 'Chưa chọn file nào.';
+  smartEl('ProgressWrap').classList.add('hide');
+  setSmartImportStatus('File được quét metadata ngay trên máy trước khi upload.');
+  smartEl('Confirm').disabled = true;
+  smartEl('Confirm').textContent = 'Quét file trước';
+  $('smartImportModal').classList.add('open');
+  $('smartImportModal').setAttribute('aria-hidden', 'false');
+}
+
+function closeSmartImporter() {
+  if (smartImportBusy || smartImportScanning) return;
+  $('smartImportModal').classList.remove('open');
+  $('smartImportModal').setAttribute('aria-hidden', 'true');
+}
+
+async function scanSmartImportFiles(files) {
+  if (!owner || smartImportBusy || smartImportScanning) return;
+  smartImportScanning = true;
+  smartImportFinished = false;
+  smartEl('Files').disabled = true;
+  smartEl('Cancel').disabled = true;
+  smartEl('Close').disabled = true;
+  const allFiles = [...files];
+  const mp3Files = allFiles.filter(file => /\.mp3$/i.test(file.name));
+  const skipped = allFiles.length - mp3Files.length;
+  smartImportItems = [];
+  smartEl('Confirm').disabled = true;
+  smartEl('Confirm').textContent = 'Đang quét metadata...';
+  smartEl('ProgressWrap').classList.remove('hide');
+  setSmartImportProgress(0, mp3Files.length, 'Đang chuẩn bị đọc metadata...');
+  smartEl('Groups').replaceChildren();
+
+  if (!mp3Files.length) {
+    smartEl('Summary').textContent = 'Không tìm thấy file MP3 hợp lệ.';
+    setSmartImportStatus('Chỉ nhận file có đuôi .mp3. Các định dạng khác đã được bỏ qua.', 'error');
+    smartEl('ProgressWrap').classList.add('hide');
+    smartEl('Confirm').textContent = 'Quét file trước';
+    smartImportScanning = false;
+    smartEl('Files').disabled = false;
+    smartEl('Cancel').disabled = false;
+    smartEl('Close').disabled = false;
+    return;
+  }
+
+  if (skipped) setSmartImportStatus(`Đã bỏ qua ${skipped} file không phải MP3. Đang quét ${mp3Files.length} file...`);
+  else setSmartImportStatus('Đang đọc tag ID3 của từng file...');
+
+  for (let index = 0; index < mp3Files.length; index++) {
+    const file = mp3Files[index];
+    try {
+      const metadata = await readMp3Metadata(file);
+      const title = metadata.title || file.name.replace(/\.mp3$/i, '').trim() || file.name;
+      // Missing artist metadata is intentionally NOT guessed from the filename.
+      const artist = metadata.artist || '';
+      smartImportItems.push({ file, title, artist, album: metadata.album, genre: metadata.genre });
+    } catch (error) {
+      console.warn('MP3 metadata scan failed; will put file in unclassified:', file.name, error);
+      smartImportItems.push({ file, title: file.name.replace(/\.mp3$/i, '').trim() || file.name, artist: '', album: '', genre: '' });
+    }
+    setSmartImportProgress(index + 1, mp3Files.length, `Đang quét ${index + 1}/${mp3Files.length}: ${file.name}`);
+    // Yield so the progress indicator updates while scanning a large selection.
+    await new Promise(resolve => window.setTimeout(resolve, 0));
+  }
+
+  renderSmartImportGroups(smartImportItems);
+  smartEl('ProgressWrap').classList.add('hide');
+  smartImportScanning = false;
+  smartEl('Files').disabled = false;
+  smartEl('Cancel').disabled = false;
+  smartEl('Close').disabled = false;
+  const noArtist = smartImportItems.filter(item => !item.artist).length;
+  setSmartImportStatus(
+    `${skipped ? `Đã bỏ qua ${skipped} file không phải MP3. ` : ''}Đã quét xong. ${noArtist} bài thiếu nghệ sĩ sẽ vào playlist “${SMART_UNCLASSIFIED}”.`,
+    'success'
+  );
+  smartEl('Confirm').disabled = !smartImportItems.length;
+  smartEl('Confirm').textContent = `Import ${smartImportItems.length} bài hát`;
+}
+
+async function runSmartImport() {
+  if (!owner || smartImportBusy || !smartImportItems.length) return;
+  smartImportBusy = true;
+  smartImportFinished = false;
+  smartEl('Confirm').disabled = true;
+  smartEl('Cancel').disabled = true;
+  smartEl('Close').disabled = true;
+  smartEl('Files').disabled = true;
+  smartEl('ProgressWrap').classList.remove('hide');
+  smartEl('Confirm').textContent = 'Đang upload...';
+  setSmartImportStatus('Bắt đầu tạo hoặc ghép playlist theo nghệ sĩ...');
+
+  const groups = groupSmartImportItems(smartImportItems);
+  const playlistCache = new Map(pls.map(playlist => [normalizePlaylistName(playlist.name), playlist]));
+  const nextPositions = new Map();
+  const createdPlaylists = new Set();
+  const total = smartImportItems.length;
+  let processed = 0;
+  let uploaded = 0;
+  let failed = 0;
+  let firstSuccessfulPlaylistId = null;
+  const failureNotes = [];
+
+  function getNextPosition(playlist) {
+    if (!nextPositions.has(playlist.id)) {
+      const maxPosition = trs
+        .filter(track => track.playlist_id === playlist.id)
+        .reduce((max, track) => Math.max(max, Number.isFinite(Number(track.position)) ? Number(track.position) : -1), -1);
+      nextPositions.set(playlist.id, maxPosition + 1);
+    }
+    const position = nextPositions.get(playlist.id);
+    nextPositions.set(playlist.id, position + 1);
+    return position;
+  }
+
+  async function getOrCreatePlaylist(name) {
+    const key = normalizePlaylistName(name);
+    if (playlistCache.has(key)) return playlistCache.get(key);
+    const { data, error } = await sb.from('playlists').insert({ name }).select().single();
+    if (error) throw new Error(`Không tạo được playlist “${name}”: ${error.message}`);
+    playlistCache.set(key, data);
+    createdPlaylists.add(data.id);
+    return data;
+  }
+
+  for (const group of groups) {
+    let playlist;
+    try {
+      playlist = await getOrCreatePlaylist(group.name);
+    } catch (error) {
+      failed += group.items.length;
+      processed += group.items.length;
+      failureNotes.push(error.message);
+      setSmartImportProgress(processed, total, `Không tạo được playlist “${group.name}”`);
+      continue;
+    }
+
+    let successInGroup = 0;
+    for (const item of group.items) {
+      setSmartImportProgress(processed, total, `Đang upload ${processed + 1}/${total}: ${item.file.name}`);
+      const path = `${globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}.mp3`;
+      let uploadedToStorage = false;
+      try {
+        const { error: uploadError } = await sb.storage.from('music').upload(path, item.file, {
+          contentType: 'audio/mpeg',
+          upsert: false
+        });
+        if (uploadError) throw new Error(`Storage: ${uploadError.message}`);
+        uploadedToStorage = true;
+
+        const { error: insertError } = await sb.from('tracks').insert({
+          playlist_id: playlist.id,
+          name: item.title,
+          path,
+          position: getNextPosition(playlist)
+        });
+        if (insertError) throw new Error(`Database: ${insertError.message}`);
+
+        uploaded++;
+        successInGroup++;
+        firstSuccessfulPlaylistId ||= playlist.id;
+      } catch (error) {
+        failed++;
+        failureNotes.push(`${item.file.name}: ${error.message || 'Lỗi không xác định'}`);
+        console.error('SMART IMPORT FILE ERROR:', item.file.name, error);
+        if (uploadedToStorage) {
+          const { error: cleanupError } = await sb.storage.from('music').remove([path]);
+          if (cleanupError) console.error('SMART IMPORT STORAGE CLEANUP ERROR:', cleanupError);
+        }
+      }
+      processed++;
+      setSmartImportProgress(processed, total, `Đã xử lý ${processed}/${total} — ${item.file.name}`);
+    }
+
+    // Do not leave an empty playlist behind if every file in a newly created group failed.
+    if (createdPlaylists.has(playlist.id) && successInGroup === 0) {
+      const { error: cleanupError } = await sb.from('playlists').delete().eq('id', playlist.id);
+      if (!cleanupError) {
+        createdPlaylists.delete(playlist.id);
+        playlistCache.delete(normalizePlaylistName(group.name));
+      } else {
+        console.error('EMPTY PLAYLIST CLEANUP ERROR:', cleanupError);
+      }
+    }
+  }
+
+  smartImportBusy = false;
+  smartImportFinished = true;
+  smartEl('Cancel').disabled = false;
+  smartEl('Close').disabled = false;
+  smartEl('Files').disabled = false;
+  smartEl('Confirm').disabled = false;
+  smartEl('Confirm').textContent = 'Đóng';
+  setSmartImportProgress(total, total, `Hoàn tất ${processed}/${total} file`);
+
+  if (uploaded) {
+    $('searchInput').value = '';
+    searchQuery = '';
+    if (firstSuccessfulPlaylistId) view = firstSuccessfulPlaylistId;
+    viewMode = 'all';
+    await load();
+  }
+
+  if (uploaded && !failed) {
+    const message = `Đã nhập ${uploaded}/${total} bài vào ${groups.filter(group => group.items.some(item => item.artist) || group.name === SMART_UNCLASSIFIED).length} nhóm playlist.`;
+    setSmartImportStatus(message, 'success');
+    setMessage(message, 'success');
+  } else if (uploaded || failed) {
+    const message = `Hoàn tất: ${uploaded} thành công, ${failed} thất bại.`;
+    setSmartImportStatus(message + (failureNotes.length ? ` Chi tiết: ${failureNotes.slice(0, 4).join(' | ')}` : ''), failed ? 'error' : 'success');
+    setMessage(message, failed ? 'error' : 'success');
+  } else {
+    const message = 'Chưa có bài hát nào được upload thành công.';
+    setSmartImportStatus(message + (failureNotes.length ? ` ${failureNotes.slice(0, 4).join(' | ')}` : ''), 'error');
+    setMessage(message, 'error');
+  }
+}
+
+$('smartImportBtn').onclick = openSmartImporter;
+$('smartImportFiles').addEventListener('change', async event => {
+  const files = [...(event.target.files || [])];
+  event.target.value = ''; // Allow choosing the same files again after a scan.
+  await scanSmartImportFiles(files);
+});
+$('smartImportConfirm').onclick = () => {
+  if (smartImportFinished) closeSmartImporter();
+  else runSmartImport();
+};
+$('smartImportCancel').onclick = closeSmartImporter;
+$('smartImportClose').onclick = closeSmartImporter;
+$('smartImportBackdrop').onclick = closeSmartImporter;
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && $('smartImportModal').classList.contains('open')) closeSmartImporter();
+});
+// ===== END SMART IMPORT =====
+
 $('playAll').onclick = () => {
   const tracks = getVisibleTracks();
   if (!tracks.length) return;
@@ -1098,6 +1768,33 @@ $('playAll').onclick = () => {
   qi = 0;
   play();
 };
+
+function playTrackCollection(tracks, shuffleFirst = false) {
+  if (!Array.isArray(tracks) || !tracks.length) {
+    setMessage('Chưa có bài hát để phát.', 'error');
+    return;
+  }
+  const collection = tracks.map(track => track.id);
+  if (shuffleFirst) {
+    for (let i = collection.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [collection[i], collection[j]] = [collection[j], collection[i]];
+    }
+  }
+  queue = collection;
+  qi = 0;
+  play();
+}
+
+$('dailyPlayBtn').onclick = () => playTrackCollection(getDailyTracks(), false);
+$('dailyShuffleAllBtn').onclick = () => {
+  viewMode = 'all';
+  $('searchInput').value = '';
+  searchQuery = '';
+  render();
+  playTrackCollection(trs, true);
+};
+$('dailyRerollBtn').onclick = () => rerollDailyMix();
 
 async function play() {
   const track = trs.find(item => item.id === queue[qi]);
@@ -1214,8 +1911,16 @@ $('tabSearch').onclick = () => $('searchInput').focus();
 $('navLibrary').onclick = () => {
   $('searchInput').value = '';
   searchQuery = '';
-  if (!pls.some(playlist => playlist.id === view)) view = pls[0]?.id ?? null;
+  viewMode = 'all';
   render();
+  setMessage('');
+};
+$('navDailyMix').onclick = () => {
+  $('searchInput').value = '';
+  searchQuery = '';
+  viewMode = 'daily';
+  render();
+  setMessage('');
 };
 
 
