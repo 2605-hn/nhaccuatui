@@ -1389,8 +1389,34 @@ function decodeID3Text(frameBytes) {
   }
 }
 
+function decodeID3UserTextFrame(frameBytes) {
+  if (!frameBytes || frameBytes.length < 3) return null;
+  const encoding = frameBytes[0];
+  const payload = frameBytes.subarray(1);
+  const wide = encoding === 1 || encoding === 2;
+  const stride = wide ? 2 : 1;
+  let split = -1;
+  for (let i = 0; i + stride <= payload.length; i += stride) {
+    if (payload[i] === 0 && (!wide || payload[i + 1] === 0)) {
+      split = i;
+      break;
+    }
+  }
+  if (split < 0) return null;
+  const decodePart = part => {
+    const data = new Uint8Array(part.length + 1);
+    data[0] = encoding;
+    data.set(part, 1);
+    return decodeID3Text(data);
+  };
+  return {
+    description: decodePart(payload.subarray(0, split)).trim().toLocaleUpperCase('en'),
+    value: decodePart(payload.subarray(split + stride)).trim()
+  };
+}
+
 function parseID3v2(bytes) {
-  const result = { title: '', artist: '', album: '', genre: '' };
+  const result = { title: '', artist: '', albumArtist: '', customArtist: '', album: '', genre: '', artistSource: '' };
   if (!bytes || bytes.length < 10 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return result;
   const version = bytes[3];
   if (version < 2 || version > 4) return result;
@@ -1406,9 +1432,11 @@ function parseID3v2(bytes) {
     offset += version === 4 ? Math.max(4, extSize) : 4 + extSize;
   }
 
+  // TPE1/TP1 is the primary artist. Some encoders store the artist only in
+  // TPE2/TP2 (Album Artist / Band); TXXX/TXX may also carry an ARTIST field.
   const frameMap = version === 2
-    ? { TT2: 'title', TP1: 'artist', TAL: 'album', TCO: 'genre' }
-    : { TIT2: 'title', TPE1: 'artist', TALB: 'album', TCON: 'genre' };
+    ? { TT2: 'title', TP1: 'artist', TP2: 'albumArtist', TAL: 'album', TCO: 'genre', TXX: 'userText' }
+    : { TIT2: 'title', TPE1: 'artist', TPE2: 'albumArtist', TALB: 'album', TCON: 'genre', TXXX: 'userText' };
 
   while (offset + frameHeaderSize <= tagEnd) {
     const idBytes = bytes.subarray(offset, offset + idLength);
@@ -1432,11 +1460,31 @@ function parseID3v2(bytes) {
     const field = frameMap[frameId];
     // Skip compressed/encrypted frames; regular text frames are decoded locally.
     const blocked = version === 3 ? !!(formatFlags & 0xc0) : version === 4 ? !!(formatFlags & 0x0c) : false;
-    if (field && !blocked && !result[field]) {
-      result[field] = decodeID3Text(bytes.subarray(dataStart, dataEnd));
+    if (field && !blocked) {
+      const frameData = bytes.subarray(dataStart, dataEnd);
+      if (field === 'userText') {
+        if (!result.customArtist) {
+          const custom = decodeID3UserTextFrame(frameData);
+          if (custom && ['ARTIST', 'ARTISTS', 'ALBUM ARTIST', 'ALBUMARTIST', 'BAND'].includes(custom.description)) {
+            result.customArtist = custom.value;
+          }
+        }
+      } else if (!result[field]) {
+        result[field] = decodeID3Text(frameData);
+      }
     }
     offset = dataEnd;
     if (result.title && result.artist && result.album && result.genre) break;
+  }
+
+  // Keep the primary performer first; only use alternate artist metadata as fallback.
+  if (result.artist) result.artistSource = version === 2 ? 'TP1' : 'TPE1';
+  else if (result.customArtist) {
+    result.artist = result.customArtist;
+    result.artistSource = 'TXXX';
+  } else if (result.albumArtist) {
+    result.artist = result.albumArtist;
+    result.artistSource = version === 2 ? 'TP2' : 'TPE2';
   }
   return result;
 }
@@ -1447,15 +1495,27 @@ function decodeID3v1Field(bytes, start, length) {
 }
 
 async function readMp3Metadata(file) {
-  // Only read a small leading slice for ID3v2 and the final 128 bytes for ID3v1.
-  // The audio file itself is uploaded unchanged after this local metadata scan.
-  const head = new Uint8Array(await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).arrayBuffer());
+  // Read the declared ID3 tag (including large embedded cover art) instead of
+  // assuming every tag fits in the first 2 MB. Cap the scan to protect memory.
+  // The audio file is uploaded unchanged after this local metadata scan.
+  const prefix = new Uint8Array(await file.slice(0, Math.min(file.size, 10)).arrayBuffer());
+  let headLength = Math.min(file.size, 10);
+  if (prefix.length >= 10 && prefix[0] === 0x49 && prefix[1] === 0x44 && prefix[2] === 0x33) {
+    const declaredEnd = 10 + readSynchsafe32(prefix, 6);
+    const maxTagBytes = 64 * 1024 * 1024;
+    headLength = Math.min(file.size, Math.max(10, Math.min(declaredEnd, maxTagBytes)));
+  }
+  const head = new Uint8Array(await file.slice(0, headLength).arrayBuffer());
   const tags = parseID3v2(head);
+  let artistSource = tags.artistSource || '';
   if ((!tags.title || !tags.artist) && file.size >= 128) {
     const tail = new Uint8Array(await file.slice(file.size - 128, file.size).arrayBuffer());
     if (tail.length === 128 && tail[0] === 0x54 && tail[1] === 0x41 && tail[2] === 0x47) {
       if (!tags.title) tags.title = decodeID3v1Field(tail, 3, 30);
-      if (!tags.artist) tags.artist = decodeID3v1Field(tail, 33, 30);
+      if (!tags.artist) {
+        tags.artist = decodeID3v1Field(tail, 33, 30);
+        if (tags.artist) artistSource = 'ID3v1';
+      }
       if (!tags.album) tags.album = decodeID3v1Field(tail, 63, 30);
     }
   }
@@ -1463,7 +1523,8 @@ async function readMp3Metadata(file) {
     title: String(tags.title || '').trim(),
     artist: String(tags.artist || '').trim(),
     album: String(tags.album || '').trim(),
-    genre: String(tags.genre || '').trim()
+    genre: String(tags.genre || '').trim(),
+    artistSource
   };
 }
 
@@ -1580,10 +1641,10 @@ async function scanSmartImportFiles(files) {
       const title = metadata.title || file.name.replace(/\.mp3$/i, '').trim() || file.name;
       // Missing artist metadata is intentionally NOT guessed from the filename.
       const artist = metadata.artist || '';
-      smartImportItems.push({ file, title, artist, album: metadata.album, genre: metadata.genre });
+      smartImportItems.push({ file, title, artist, album: metadata.album, genre: metadata.genre, artistSource: metadata.artistSource || '' });
     } catch (error) {
       console.warn('MP3 metadata scan failed; will put file in unclassified:', file.name, error);
-      smartImportItems.push({ file, title: file.name.replace(/\.mp3$/i, '').trim() || file.name, artist: '', album: '', genre: '' });
+      smartImportItems.push({ file, title: file.name.replace(/\.mp3$/i, '').trim() || file.name, artist: '', album: '', genre: '', artistSource: '' });
     }
     setSmartImportProgress(index + 1, mp3Files.length, `Đang quét ${index + 1}/${mp3Files.length}: ${file.name}`);
     // Yield so the progress indicator updates while scanning a large selection.
@@ -1597,8 +1658,16 @@ async function scanSmartImportFiles(files) {
   smartEl('Cancel').disabled = false;
   smartEl('Close').disabled = false;
   const noArtist = smartImportItems.filter(item => !item.artist).length;
+  const albumArtistFallbacks = smartImportItems.filter(item => item.artistSource === 'TPE2' || item.artistSource === 'TP2').length;
+  const customArtistFallbacks = smartImportItems.filter(item => item.artistSource === 'TXXX').length;
+  const legacyArtistTags = smartImportItems.filter(item => item.artistSource === 'ID3v1').length;
+  const detectedSources = [
+    albumArtistFallbacks ? `${albumArtistFallbacks} bài đọc từ Album Artist` : '',
+    customArtistFallbacks ? `${customArtistFallbacks} bài đọc từ tag ARTIST bổ sung` : '',
+    legacyArtistTags ? `${legacyArtistTags} bài đọc từ ID3v1` : ''
+  ].filter(Boolean).join(' · ');
   setSmartImportStatus(
-    `${skipped ? `Đã bỏ qua ${skipped} file không phải MP3. ` : ''}Đã quét xong. ${noArtist} bài thiếu nghệ sĩ sẽ vào playlist “${SMART_UNCLASSIFIED}”.`,
+    `${skipped ? `Đã bỏ qua ${skipped} file không phải MP3. ` : ''}Đã quét xong. ${noArtist} bài thiếu nghệ sĩ sẽ vào playlist “${SMART_UNCLASSIFIED}”.${detectedSources ? ` ${detectedSources}.` : ''}`,
     'success'
   );
   smartEl('Confirm').disabled = !smartImportItems.length;
