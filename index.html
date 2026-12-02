@@ -436,6 +436,49 @@ body {
   .hero-disc { animation: none; }
 }
 
+
+
+/* ===== CUSTOM MY SOUND CAT CURSORS ===== */
+@media (hover: hover) and (pointer: fine) {
+  html, body, body * {
+    cursor: url("./cursor-cat.png?v=1") 5 5, auto !important;
+  }
+
+  /* The knife-cat appears over interactive controls. */
+  button,
+  a,
+  select,
+  summary,
+  [role="button"],
+  [role="link"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="range"],
+  .row,
+  .side-playlist,
+  .track-tab,
+  .icon-btn {
+    cursor: url("./cursor-knife-cat.png?v=1") 5 5, pointer !important;
+  }
+
+  /* Keep normal text-editing behavior in fields. */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  textarea,
+  [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed !important;
+  }
+}
+
 </style>
 </head>
 <body>
