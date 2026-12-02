@@ -441,7 +441,7 @@ body {
 /* ===== CUSTOM MY SOUND CAT CURSORS ===== */
 @media (hover: hover) and (pointer: fine) {
   html, body, body * {
-    cursor: url("./cursor-cat.png?v=2") 5 5, auto !important;
+    cursor: url("./cursor-cat.png?v=3") 5 5, auto !important;
   }
 
   /* The knife-cat appears over interactive controls. */
@@ -459,7 +459,7 @@ body {
   .side-playlist,
   .track-tab,
   .icon-btn {
-    cursor: url("./cursor-knife-cat.png?v=2") 5 5, pointer !important;
+    cursor: url("./cursor-knife-cat.png?v=3") 5 5, pointer !important;
   }
 
   /* Keep normal text-editing behavior in fields. */
@@ -477,6 +477,81 @@ body {
   select:disabled {
     cursor: not-allowed !important;
   }
+}
+
+
+
+/* ===== AMBIENT PET: THE ROAMING WHITE CAT ===== */
+#ambientPetLayer {
+  position: fixed;
+  inset: 76px 0 98px;
+  z-index: 18;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+#ambientPetLayer.active { display: block; }
+#ambientPet {
+  position: absolute;
+  left: -100px;
+  top: 0;
+  width: 78px;
+  height: 78px;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 5px 7px rgba(0,0,0,.22));
+  will-change: left, top, opacity, transform;
+  transition: opacity .42s ease;
+}
+#ambientPet.visible { opacity: 1; }
+#ambientPet.facing-left { transform: scaleX(-1); }
+#ambientPet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  transform-origin: 50% 88%;
+}
+#ambientPet.pet-walking img { animation: ambient-cat-walk .46s ease-in-out infinite; }
+#ambientPet.pet-looking img { animation: ambient-cat-look 1.1s ease-in-out 1; }
+#ambientPet.pet-hopping img { animation: ambient-cat-hop .68s cubic-bezier(.34,.04,.53,1) 1; }
+#ambientPet.pet-resting img { animation: ambient-cat-rest 1.25s ease-in-out 2; }
+#ambientPet.pet-dashing img { animation: ambient-cat-dash .22s ease-in-out infinite; }
+@keyframes ambient-cat-walk {
+  0%,100% { transform: translateY(0) rotate(-3deg) scaleY(1); }
+  25% { transform: translateY(-4px) rotate(2deg) scaleY(1.025); }
+  50% { transform: translateY(0) rotate(-1deg) scaleY(.985); }
+  75% { transform: translateY(-3px) rotate(3deg) scaleY(1.015); }
+}
+@keyframes ambient-cat-look {
+  0%,100% { transform: rotate(0) translateY(0); }
+  28% { transform: rotate(-9deg) translateY(-3px); }
+  62% { transform: rotate(7deg) translateY(1px); }
+}
+@keyframes ambient-cat-hop {
+  0%,100% { transform: translateY(0) rotate(0) scaleY(1); }
+  42% { transform: translateY(-19px) rotate(-7deg) scaleY(1.06); }
+  72% { transform: translateY(1px) rotate(4deg) scaleY(.92); }
+}
+@keyframes ambient-cat-rest {
+  0%,100% { transform: translateY(1px) scaleY(.97) rotate(0); }
+  50% { transform: translateY(3px) scaleY(.91) rotate(-2deg); }
+}
+@keyframes ambient-cat-dash {
+  0%,100% { transform: translateY(0) rotate(-6deg) scaleX(.98); }
+  50% { transform: translateY(-5px) rotate(5deg) scaleX(1.03); }
+}
+@media (max-width:760px) {
+  #ambientPetLayer { inset: 65px 0 158px; }
+  #ambientPet { width: 61px; height: 61px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ambientPetLayer { display: none !important; }
 }
 
 </style>
@@ -648,6 +723,14 @@ body {
   </footer>
 </div>
 
+
+<!-- Decorative roaming cat. It never captures clicks or keyboard input. -->
+<div id="ambientPetLayer" aria-hidden="true">
+  <div id="ambientPet" class="ambient-pet">
+    <img src="./cursor-cat.png?v=3" alt="" draggable="false">
+  </div>
+</div>
+
 <audio id="au" preload="metadata"></audio>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -687,6 +770,7 @@ function setAuthenticated(session) {
     au.pause();
     au.removeAttribute('src');
     au.load();
+    ambientPet.stop();
     return;
   }
 
@@ -700,10 +784,10 @@ function setAuthenticated(session) {
   document.querySelectorAll('.own').forEach(el => el.classList.toggle('hide', !owner));
   $('auth').classList.add('hide');
   $('app').classList.remove('hide');
+  ambientPet.startSoon();
   if (isNewUser) load();
 }
 
-sb.auth.onAuthStateChange((_event, session) => setAuthenticated(session));
 
 $('go').onclick = async () => {
   const email = $('em').value.trim();
@@ -1133,6 +1217,150 @@ $('navLibrary').onclick = () => {
   if (!pls.some(playlist => playlist.id === view)) view = pls[0]?.id ?? null;
   render();
 };
+
+
+
+// ===== AMBIENT PET CONTROLLER =====
+// The cat roams occasionally in a non-interactive overlay. It never blocks
+// the player, playlist controls, links, or text inputs.
+const ambientPet = (() => {
+  const layer = $('ambientPetLayer');
+  const pet = $('ambientPet');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const poses = ['pet-looking', 'pet-hopping', 'pet-resting', 'pet-dashing'];
+  let timer = null;
+  let runId = 0;
+  let running = false;
+
+  const random = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  const isAppReady = () => !document.hidden && !$('app').classList.contains('hide');
+
+  function clearTimer() {
+    if (timer !== null) window.clearTimeout(timer);
+    timer = null;
+  }
+
+  function setPose(name) {
+    pet.classList.remove('pet-walking', ...poses);
+    pet.classList.add(name);
+  }
+
+  function stop() {
+    runId++;
+    running = false;
+    clearTimer();
+    layer.classList.remove('active');
+    pet.className = 'ambient-pet';
+    pet.style.transition = 'none';
+    pet.style.opacity = '0';
+    pet.style.left = '-110px';
+  }
+
+  function schedule(firstAppearance = false) {
+    clearTimer();
+    if (reducedMotion.matches || !isAppReady() || running) return;
+    const delay = firstAppearance ? random(9000, 17000) : random(52000, 105000);
+    timer = window.setTimeout(show, delay);
+  }
+
+  async function moveTo(token, x, y, duration) {
+    if (token !== runId) return false;
+    pet.style.transition = `left ${duration}ms linear, top ${Math.round(duration * .72)}ms ease-in-out, opacity .42s ease`;
+    pet.style.left = `${Math.round(x)}px`;
+    pet.style.top = `${Math.round(y)}px`;
+    await wait(duration);
+    return token === runId;
+  }
+
+  async function show() {
+    if (!isAppReady() || reducedMotion.matches) {
+      schedule(false);
+      return;
+    }
+
+    clearTimer();
+    running = true;
+    const token = ++runId;
+    const bounds = layer.getBoundingClientRect();
+    const width = Math.max(240, bounds.width);
+    const height = Math.max(120, bounds.height);
+    const size = window.innerWidth <= 760 ? 61 : 78;
+    const direction = Math.random() < .5 ? 1 : -1;
+    const startX = direction > 0 ? -size - 12 : width + 12;
+    const exitX = direction > 0 ? width + 12 : -size - 12;
+    const minY = 14;
+    const maxY = Math.max(minY + 8, height - size - 18);
+    const y1 = random(minY, maxY);
+    const y2 = Math.max(minY, Math.min(maxY, y1 + random(-52, 52)));
+    const y3 = random(minY, maxY);
+    const x1 = width * (direction > 0 ? random(27, 43) / 100 : random(57, 73) / 100);
+    const x2 = width * (direction > 0 ? random(61, 79) / 100 : random(21, 39) / 100);
+
+    pet.style.width = `${size}px`;
+    pet.style.height = `${size}px`;
+    pet.style.transition = 'none';
+    pet.style.left = `${startX}px`;
+    pet.style.top = `${y1}px`;
+    pet.style.opacity = '0';
+    pet.className = 'ambient-pet' + (direction < 0 ? ' facing-left' : '');
+    layer.classList.add('active');
+    setPose('pet-walking');
+
+    await wait(70);
+    if (token !== runId) return;
+    pet.classList.add('visible');
+    await moveTo(token, x1, y1, random(2600, 3900));
+    if (token !== runId) return;
+
+    // Stop to inspect something, then do a little hop or wiggle.
+    setPose('pet-looking');
+    await wait(random(850, 1550));
+    if (token !== runId) return;
+
+    setPose(Math.random() < .55 ? 'pet-hopping' : 'pet-resting');
+    await wait(random(750, 1350));
+    if (token !== runId) return;
+
+    setPose('pet-walking');
+    await moveTo(token, x2, y2, random(2100, 3300));
+    if (token !== runId) return;
+
+    // A brief pause and one final dash out of view.
+    setPose(Math.random() < .5 ? 'pet-looking' : 'pet-resting');
+    await wait(random(650, 1250));
+    if (token !== runId) return;
+
+    setPose(Math.random() < .35 ? 'pet-dashing' : 'pet-walking');
+    await moveTo(token, exitX, y3, random(1700, 2700));
+    if (token !== runId) return;
+
+    pet.classList.remove('visible');
+    await wait(460);
+    if (token !== runId) return;
+    layer.classList.remove('active');
+    pet.className = 'ambient-pet';
+    running = false;
+    schedule(false);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (isAppReady()) schedule(true);
+  });
+  window.addEventListener('resize', () => {
+    if (running) stop();
+    if (isAppReady()) schedule(true);
+  }, { passive: true });
+
+  return {
+    startSoon() { if (!running) schedule(true); },
+    stop
+  };
+})();
+// ===== END AMBIENT PET CONTROLLER =====
+
+sb.auth.onAuthStateChange((_event, session) => setAuthenticated(session));
 
 // Restore the existing session automatically when the page opens.
 sb.auth.getSession().then(({ data, error }) => {
