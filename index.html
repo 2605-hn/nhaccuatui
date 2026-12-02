@@ -662,6 +662,19 @@ body {
 .lyrics-panel.full .ly-editor{bottom:0}
 .ly-editor .row{display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:700px){.lyrics-panel{top:64px}.ly-head,.ly-tools,.ly-foot,.ly-scroll{padding-left:16px;padding-right:16px}}
+
+/* ===== PLAYER TOOLS: hẹn giờ · lặp A-B · âm lượng logarit ===== */
+#toolsBtn{width:34px;font-size:15px}
+.tools-pop{position:fixed;right:18px;bottom:calc(var(--tp-b,92px) + 10px);z-index:40;width:min(330px,calc(100vw - 24px));display:none;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:14px 14px 12px}
+.tools-pop.open{display:block}
+.tools-pop h4{margin:14px 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--pink-dark)}
+.tools-pop h4:first-child{margin-top:0}
+.tp-row{display:flex;flex-wrap:wrap;gap:6px}
+.tp-row .btn{padding:7px 10px;font-size:12px}
+.tp-row .btn.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tp-stat{font-size:12px;color:var(--muted);margin-top:7px;min-height:16px}
+.tp-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;line-height:1.4}
+.tp-check input{margin-top:3px;accent-color:var(--pink)}
 </style>
 </head>
 <body>
@@ -847,6 +860,7 @@ body {
         <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Tiến trình bài hát"><span id="dur">0:00</span></div>
       </div>
       <div class="player-right">
+        <button class="ib" id="toolsBtn" title="Hẹn giờ · Lặp A-B · Âm lượng" aria-label="Công cụ phát nhạc" aria-haspopup="true">⏱</button>
         <svg class="volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg>
         <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng">
       </div>
@@ -885,6 +899,21 @@ body {
       <div class="row"><button class="btn" id="lyCancel">Huỷ</button><button class="btn btn-primary" id="lySave">Lưu lời</button></div>
     </div>
   </section>
+
+  <div id="toolsPop" class="tools-pop" role="dialog" aria-label="Công cụ phát nhạc">
+    <h4>Hẹn giờ tắt nhạc</h4>
+    <div class="tp-row" id="tpSleep">
+      <button class="btn" data-m="15">15 phút</button><button class="btn" data-m="30">30 phút</button>
+      <button class="btn" data-m="45">45 phút</button><button class="btn" data-m="60">60 phút</button>
+      <button class="btn" data-m="track">Hết bài này</button><button class="btn" data-m="0">Tắt hẹn giờ</button>
+    </div>
+    <div class="tp-stat" id="tpSleepStat"></div>
+    <h4>Lặp đoạn A-B</h4>
+    <div class="tp-row"><button class="btn" id="tpA">Đặt A tại đây</button><button class="btn" id="tpB">Đặt B tại đây</button><button class="btn" id="tpAB0">Xoá</button></div>
+    <div class="tp-stat" id="tpABStat"></div>
+    <h4>Âm lượng</h4>
+    <label class="tp-check"><input type="checkbox" id="tpLog"><span>Thang logarit: thanh trượt mịn hơn ở mức nhỏ (cùng vị trí sẽ nhỏ hơn thang tuyến tính)</span></label>
+  </div>
 </div>
 
 <!-- SMART IMPORT: reads MP3 ID3 tags locally, then groups uploads by artist. -->
@@ -2344,6 +2373,85 @@ window.Lyrics = (() => {
 
   render();
   return { setTrack, clear, parse, state: () => ({ id: cur.id, idx, type: cur.data?.type || null, lines: cur.data?.lines.length || 0, source: cur.source }) };
+})();
+
+
+// ===== PLAYER TOOLS =====
+// Chỉ THÊM code: ghi đè $('vol').oninput và bọc au.onended, không sửa các dòng cũ.
+window.PlayerTools = (() => {
+  const pop = $('toolsPop'), btn = $('toolsBtn'), LS = 'mysound_logvol';
+  let logVol = true; try { logVol = localStorage.getItem(LS) !== '0'; } catch (e) {}
+  let sleepEnd = 0, sleepMin = '', sleepTimer = 0, afterTrack = false, fade = 0;
+  let A = null, B = null, abRaf = 0;
+  const abOn = () => A !== null && B !== null;
+  const note = t => { if (typeof setMessage === 'function') setMessage(t); };
+
+  // ---- Âm lượng: thang logarit (dải 30 dB) hoặc tuyến tính ----
+  const gain = v => !logVol ? v : (v <= 0 ? 0 : Math.pow(10, (v - 1) * 30 / 20));
+  function applyVolume() { clearInterval(fade); au.volume = gain(Number($('vol').value)); }
+  $('vol').oninput = applyVolume;
+
+  // ---- Hẹn giờ tắt nhạc ----
+  function stopSleep() { clearInterval(sleepTimer); sleepTimer = 0; sleepEnd = 0; sleepMin = ''; afterTrack = false; }
+  function setSleep(m) {
+    stopSleep();
+    if (m === 'track') { afterTrack = true; sleepMin = 'track'; }
+    else if (+m > 0) { sleepEnd = Date.now() + m * 60000; sleepMin = String(m); sleepTimer = setInterval(tickSleep, 500); }
+    ui();
+  }
+  function tickSleep() {
+    if (Date.now() < sleepEnd) { ui(); return; }
+    stopSleep(); ui();
+    if (au.paused) return;
+    let k = 0; clearInterval(fade); const start = au.volume;     // giảm dần 3 giây rồi dừng
+    fade = setInterval(() => {
+      k++; au.volume = start * (1 - k / 20);
+      if (k >= 20) { clearInterval(fade); au.pause(); applyVolume(); note('Đã tắt nhạc theo hẹn giờ.'); }
+    }, 150);
+  }
+  const prevEnded = au.onended;
+  au.onended = e => {
+    if (afterTrack) { stopSleep(); ui(); note('Đã dừng sau khi hết bài (hẹn giờ).'); return; }
+    if (prevEnded) prevEnded.call(au, e);
+  };
+
+  // ---- Lặp đoạn A-B ----
+  function abCheck() { if (abOn() && !au.paused && au.currentTime >= B) au.currentTime = A; }
+  function abTick() { abRaf = 0; abCheck(); if (abOn() && !au.paused) abRaf = requestAnimationFrame(abTick); }
+  function abKick() { if (!abRaf && abOn()) abRaf = requestAnimationFrame(abTick); }
+  ['play', 'playing', 'seeked'].forEach(ev => au.addEventListener(ev, abKick));
+  au.addEventListener('timeupdate', abCheck);              // dự phòng khi tab chạy nền
+  function clearAB() { A = B = null; ui(); }
+  au.addEventListener('loadstart', clearAB);               // đổi bài thì bỏ đoạn lặp
+  $('tpA').onclick = () => { if (!au.dataset.tid) { note('Hãy phát một bài hát trước.'); return; } A = au.currentTime; B = null; ui(); };
+  $('tpB').onclick = () => {
+    if (A === null) { $('tpABStat').textContent = 'Hãy đặt điểm A trước.'; return; }
+    if (au.currentTime < A + 0.5) { $('tpABStat').textContent = 'Điểm B phải sau A ít nhất 0,5 giây.'; return; }
+    B = au.currentTime; abKick(); ui();
+  };
+  $('tpAB0').onclick = clearAB;
+
+  // ---- Giao diện ----
+  function ui() {
+    const left = sleepEnd ? Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000)) : 0;
+    $('tpSleepStat').textContent = afterTrack ? 'Sẽ dừng khi hết bài đang phát.' : sleepEnd ? 'Sẽ tắt nhạc sau ' + fmt(left) + '.' : 'Chưa hẹn giờ.';
+    document.querySelectorAll('#tpSleep .btn').forEach(b => b.classList.toggle('on', b.dataset.m === sleepMin));
+    $('tpABStat').textContent = A === null ? 'Chưa đặt đoạn lặp.' : B === null ? 'A = ' + fmt(A) + ' · giờ hãy bấm “Đặt B” ở điểm kết thúc.' : 'Đang lặp ' + fmt(A) + ' → ' + fmt(B) + '.';
+    $('tpLog').checked = logVol;
+    const active = !!(sleepEnd || afterTrack || abOn());
+    btn.classList.toggle('on', active);
+  }
+  $('tpSleep').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setSleep(b.dataset.m); });
+  $('tpLog').onchange = e => { logVol = e.target.checked; try { localStorage.setItem(LS, logVol ? '1' : '0'); } catch (x) {} applyVolume(); };
+  btn.onclick = () => {
+    const open = pop.classList.toggle('open');
+    if (open) { pop.style.setProperty('--tp-b', (document.querySelector('.player')?.offsetHeight || 92) + 'px'); ui(); }
+  };
+  document.addEventListener('pointerdown', e => { if (pop.classList.contains('open') && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('open'); });
+
+  applyVolume(); ui();
+  return { applyVolume, gain, setSleep, state: () => ({ A, B, sleepEnd, afterTrack, logVol }) };
 })();
 
 // ===== AMBIENT PET CONTROLLER =====
