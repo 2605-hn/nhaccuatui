@@ -37,7 +37,7 @@ button{cursor:pointer}
 .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .x{border:0;background:none;color:var(--mu);font-size:18px;padding:2px 8px}
 .empty{padding:28px 16px;text-align:center;color:var(--mu);font-size:14px}
-#msg{color:var(--mu);font-size:13px;min-height:18px;margin-top:8px}
+#msg{color:var(--mu);font-size:13px;min-height:18px;margin-top:8px;overflow-wrap:anywhere}
 .player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .pin{max-width:820px;margin:0 auto}
 .now{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
@@ -53,7 +53,7 @@ input[type=range]{flex:1;accent-color:var(--ac);min-width:0;padding:0;border:0;b
 <body>
 
 <!-- ĐĂNG NHẬP -->
-<div id="auth" class="login hide">
+<div id="auth" class="login">
   <h1>🎧 Nhạc của tôi</h1>
   <p class="sub">Đăng nhập để nghe</p>
   <input id="em" type="email" placeholder="Email" autocomplete="username">
@@ -126,11 +126,27 @@ $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('out').onclick=()=>sb.auth.signOut();
 
 async function load(){
-  const a=await sb.from('playlists').select('*').order('created_at');
-  const b=await sb.from('tracks').select('*').order('position').order('created_at');
-  if(a.error||b.error){$('msg').textContent='Lỗi tải dữ liệu. Kiểm tra lại bước tạo bảng (SQL).';return}
-  pls=a.data;trs=b.data;
+  $('msg').textContent='Đang tải dữ liệu...';
+
+  const [a,b]=await Promise.all([
+    sb.from('playlists').select('*').order('created_at'),
+    sb.from('tracks').select('*').order('position').order('created_at')
+  ]);
+
+  if(a.error||b.error){
+    console.error('PLAYLISTS ERROR:',a.error);
+    console.error('TRACKS ERROR:',b.error);
+    const describe=(name,error)=>error
+      ? name+': '+error.message+' (code: '+(error.code||'n/a')+')'
+      : name+': OK';
+    $('msg').textContent='Lỗi tải dữ liệu — '+describe('playlists',a.error)+' | '+describe('tracks',b.error);
+    return;
+  }
+
+  pls=Array.isArray(a.data)?a.data:[];
+  trs=Array.isArray(b.data)?b.data:[];
   if(!pls.some(p=>p.id===view))view=pls[0]?pls[0].id:null;
+  $('msg').textContent='';
   render();
 }
 function render(){
@@ -153,7 +169,7 @@ function render(){
 async function newPl(){
   const n=prompt('Tên playlist (vd: HIEUTHUHAI)');if(!n||!n.trim())return;
   const {data,error}=await sb.from('playlists').insert({name:n.trim()}).select().single();
-  if(error){alert('Không tạo được playlist.');return}
+  if(error){console.error('CREATE PLAYLIST ERROR:',error);alert('Không tạo được playlist: '+error.message);return}
   view=data.id;load();
 }
 $('delPl').onclick=async()=>{
