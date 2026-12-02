@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MY SOUND">
+  <defs>
+    <linearGradient id="pink" x1="7" y1="4" x2="57" y2="61" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8FBD"/>
+      <stop offset=".55" stop-color="#FF4F9A"/>
+      <stop offset="1" stop-color="#D92D7B"/>
+    </linearGradient>
+    <linearGradient id="label" x1="23" y1="22" x2="42" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE8F2"/>
+      <stop offset="1" stop-color="#FF75AD"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#pink)"/>
+  <circle cx="32" cy="32" r="24" fill="#17131B" stroke="#FFC0DA" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="19.5" fill="none" stroke="#594052" stroke-width="1.2"/>
+  <circle cx="32" cy="32" r="15.5" fill="none" stroke="#594052" stroke-width="1.2"/>
+  <circle cx="32" cy="32" r="11.5" fill="url(#label)" stroke="#FFF1F7" stroke-width="1.5"/>
+  <path d="M34.7 23.8v13.1a4 4 0 1 1-2.2-3.6V28l8.2-2v8.1a4 4 0 1 1-2.2-3.6v-5.4l-3.8.9Z" fill="#9F245C"/>
+  <circle cx="32" cy="32" r="1.5" fill="#FFF8FC"/>
+</svg>
