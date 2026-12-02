@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fff7fb">
+<meta name="theme-color" content="#101014">
 <title>MY SOUND — Nhạc của tôi</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
+<link rel="shortcut icon" type="image/svg+xml" href="./favicon.svg?v=2">
 <style>
 :root{
   color-scheme:light;
@@ -399,6 +401,41 @@ body {
 /* Fixed personal artwork in the bottom player */
 .player-art.fixed-player-art{position:relative;overflow:hidden;padding:0;border:1px solid rgba(255,255,255,.12);background:#241b24;}
 .player-art.fixed-player-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;border-radius:inherit;}
+
+
+/* Restore the rotating portrait vinyl in the hero banner */
+.hero-disc {
+  display: block;
+  position: relative;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  animation: my-vinyl-spin 8s linear infinite;
+  will-change: transform;
+}
+.hero-disc::before,
+.hero-disc::after {
+  content: none !important;
+  display: none !important;
+}
+.hero-disc img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+@keyframes my-vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-disc { animation: none; }
+}
+
 </style>
 </head>
 <body>
@@ -492,7 +529,7 @@ body {
           <p>Một không gian âm nhạc mang dấu ấn của bạn. Tạo playlist, thêm những bài hát yêu thích và để âm nhạc kể câu chuyện riêng.</p>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <div class="hero-disc"></div>
+          <div class="hero-disc"><img src="./my-vinyl-record.png" alt="Đĩa vinyl MY SOUND" draggable="false"></div>
           <div class="hero-spark one">♫</div><div class="hero-spark two">✦</div>
         </div>
       </section>
