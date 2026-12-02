@@ -125,36 +125,13 @@ $('go').onclick=async()=>{
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('out').onclick=()=>sb.auth.signOut();
 
-
-async function load() {
-  $('msg').textContent = 'Đang kiểm tra dữ liệu...';
-
-  const [a, b] = await Promise.all([
-    sb.from('playlists').select('*').order('created_at'),
-    sb.from('tracks').select('*').order('position').order('created_at')
-  ]);
-
-  if (a.error || b.error) {
-    console.error('PLAYLISTS ERROR:', a.error);
-    console.error('TRACKS ERROR:', b.error);
-
-    $('msg').textContent =
-      'PLAYLISTS: ' + (a.error?.message || 'OK') +
-      ' | TRACKS: ' + (b.error?.message || 'OK');
-
-    return;
-  }
-
-  pls = a.data;
-  trs = b.data;
-
-  if (!pls.some(p => p.id === view))
-    view = pls[0] ? pls[0].id : null;
-
-  $('msg').textContent = '';
+async function load(){
+  const a=await sb.from('playlists').select('*').order('created_at');
+  const b=await sb.from('tracks').select('*').order('position').order('created_at');
+  if(a.error||b.error){$('msg').textContent='Lỗi tải dữ liệu. Kiểm tra lại bước tạo bảng (SQL).';return}
+  pls=a.data;trs=b.data;
+  if(!pls.some(p=>p.id===view))view=pls[0]?pls[0].id:null;
   render();
-}
-
 }
 function render(){
   const c=$('chips');c.innerHTML='';
