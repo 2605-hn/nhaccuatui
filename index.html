@@ -755,9 +755,10 @@ function render() {
     row.innerHTML = `
       <div class="track-index"><span>${isCurrent ? '♫' : String(index + 1).padStart(2, '0')}</span></div>
       <div class="track-cell">
-        <div class="track-cover ${coverClass}"><span>♫</span></div>
-        <div class="track-text"><div class="track-name" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div><div class="track-sub">${escapeHtml(playlistName)} · MY SOUND</div></div>
-      </div>
+  <div class="track-text">
+    <div class="track-name" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div>
+  </div>
+</div>
       ${waveformMarkup(track.name)}
       <div class="track-playlist">${escapeHtml(playlistName)}</div>
       <div class="track-actions">
