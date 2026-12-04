@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<title>MY SOUND — Nhạc của tôi</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
+<link rel="shortcut icon" type="image/svg+xml" href="./favicon.svg?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="Trình phát nhạc cá nhân với lời bài hát đồng bộ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MY SOUND">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ĐĂNG NHẬP -->
+<div id="auth">
+  <div class="auth-card">
+    <section class="auth-visual">
+      <div style="display:flex;align-items:center;gap:11px;position:relative;z-index:2">
+        <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <div class="brand-name">MY <span>SOUND</span></div>
+      </div>
+      <div class="auth-note">
+        <div class="eyebrow">YOUR PERSONAL MUSIC SPACE</div>
+        <h1>Âm nhạc của bạn.<br>Không gian của riêng bạn.</h1>
+        <p>Lưu giữ những giai điệu yêu thích, tạo playlist theo tâm trạng và tận hưởng thư viện nhạc của chính mình.</p>
+      </div>
+      <div class="auth-wave" aria-hidden="true"><i style="--h:18px"></i><i style="--h:34px"></i><i style="--h:48px"></i><i style="--h:27px"></i><i style="--h:62px"></i><i style="--h:39px"></i><i style="--h:72px"></i><i style="--h:43px"></i><i style="--h:25px"></i><i style="--h:55px"></i><i style="--h:34px"></i><i style="--h:67px"></i><i style="--h:43px"></i><i style="--h:24px"></i><i style="--h:51px"></i><i style="--h:32px"></i><i style="--h:60px"></i><i style="--h:20px"></i><i style="--h:43px"></i><i style="--h:27px"></i><i style="--h:53px"></i><i style="--h:36px"></i></div>
+    </section>
+    <section class="auth-form-wrap">
+      <div class="eyebrow">WELCOME BACK</div>
+      <h2>Đăng nhập</h2>
+      <p class="sub">Đăng nhập vào tài khoản để tiếp tục nghe nhạc của bạn.</p>
+      <label class="field-label" for="em">Email</label>
+      <input class="field" id="em" type="email" placeholder="you@example.com" autocomplete="username">
+      <label class="field-label" for="pw">Mật khẩu</label>
+      <input class="field" id="pw" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn btn-primary" id="go">Đăng nhập <span aria-hidden="true">→</span></button>
+      <div class="auth-foot">MY SOUND · Một góc nhỏ dành riêng cho âm nhạc của bạn.</div>
+    </section>
+  </div>
+</div>
+
+<!-- ỨNG DỤNG -->
+<div id="app" class="hide">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <div class="brand-name">MY <span>SOUND</span></div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="searchInput" type="search" placeholder="Tìm bài hát trong thư viện của bạn..." autocomplete="off" aria-label="Tìm bài hát">
+    </div>
+    <div class="account-area">
+      <div class="user-avatar" id="userAvatar">M</div>
+      <div class="user-meta"><strong id="who"></strong><span id="roleLabel">Tài khoản cá nhân</span></div>
+      <button class="btn" id="out" title="Đăng xuất">Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="side-label">MENU</div>
+      <div class="side-nav-group">
+        <button class="side-link active" id="navLibrary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 4v16M12 8h4M12 12h4M12 16h3"/></svg>
+          Tất cả bài hát
+        </button>
+        <button class="side-link" id="navDailyMix">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l10 10h3M17 17h3v-3M4 17h3l3-3M14 10l3-3h3M17 7h3v3"/><path d="M4 7h3"/></svg>
+          Hôm nay nghe gì?
+        </button>
+      </div>
+      <div class="side-divider"></div>
+      <div class="side-label">PLAYLIST CỦA TÔI</div>
+      <div class="side-playlists" id="chips"></div>
+      <button class="side-link own" id="newPlSide" style="margin-top:10px;color:var(--pink-dark)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Tạo playlist mới
+      </button>
+      <div class="side-bottom">
+        <div class="bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <strong>Góc nhạc của riêng bạn</strong>
+        <p>Mọi giai điệu yêu thích được lưu giữ trong một nơi.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">YOUR PERSONAL MUSIC SPACE</div>
+          <h1>Chào mừng trở lại<span style="color:var(--pink)">.</span></h1>
+          <p>Mở thư viện và chọn giai điệu cho ngày hôm nay.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="btn btn-soft own" id="newPlBtn">＋ Playlist mới</button>
+          <button class="btn btn-soft own" id="smartImportBtn">✦ Nhập nhạc thông minh</button>
+          <button class="btn btn-primary own" id="addBtn">↑ Thêm bài hát</button>
+        </div>
+      </section>
+
+      <section class="hero-panel">
+        <div class="hero-copy">
+          <div class="eyebrow">MADE FOR YOUR MOMENTS</div>
+          <h2>Feel every beat.<br>Keep your own rhythm.</h2>
+          <p>Một không gian âm nhạc mang dấu ấn của bạn. Tạo playlist, thêm những bài hát yêu thích và để âm nhạc kể câu chuyện riêng.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-disc"><img src="./my-vinyl-record.png" alt="Đĩa vinyl MY SOUND" draggable="false"></div>
+          <div class="hero-spark one">♫</div><div class="hero-spark two">✦</div>
+        </div>
+      </section>
+
+      <section class="stat-row" aria-label="Thống kê thư viện">
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <div><div class="stat-value" id="totalTracks">0</div><div class="stat-label">Bài hát trong thư viện</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M8 4v16M12 8h4M12 12h4M12 16h3"/></svg></div>
+          <div><div class="stat-value" id="totalPlaylists">0</div><div class="stat-label">Playlist đã tạo</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M5 12h14M8 17h8"/></svg></div>
+          <div><div class="stat-value" id="currentTrackCount">0</div><div class="stat-label" id="currentTrackLabel">Bài hát trong thư viện</div></div>
+        </div>
+      </section>
+
+      <section class="daily-mix-panel hide" id="dailyMixPanel" aria-labelledby="dailyMixTitle">
+        <div class="daily-mix-copy">
+          <div class="eyebrow">MY SOUND · DAILY MIX</div>
+          <h2 id="dailyMixTitle">Hôm nay nghe gì?</h2>
+          <p id="dailyMixCaption">Một danh sách ngẫu nhiên được chọn từ toàn bộ thư viện nhạc của bạn.</p>
+          <div class="daily-mix-meta"><span id="dailyMixDate">Gợi ý hôm nay</span><span id="dailyMixCount">0 bài gợi ý</span></div>
+          <div class="daily-mix-actions">
+            <button class="btn btn-primary" id="dailyPlayBtn">▶ Phát gợi ý hôm nay</button>
+            <button class="btn" id="dailyShuffleAllBtn">⤨ Trộn toàn bộ thư viện</button>
+            <button class="btn btn-soft" id="dailyRerollBtn">↻ Đổi gợi ý</button>
+          </div>
+        </div>
+        <div class="daily-mix-art" aria-hidden="true">♫</div>
+      </section>
+
+      <section class="library-toolbar">
+        <div class="library-title">
+          <h2 id="plName">Thư viện nhạc</h2>
+          <p id="libraryCaption">Tất cả giai điệu của bạn, trong cùng một nơi.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-soft" id="playAll">▶ Phát tất cả</button>
+          <button class="btn btn-danger own" id="delPl">Xóa playlist</button>
+        </div>
+      </section>
+
+      <section class="track-controls">
+        <div class="track-tabs">
+          <button class="track-tab active" id="tabAll">Danh sách hiện tại</button>
+          <button class="track-tab" id="tabSearch" style="display:none">Kết quả tìm kiếm</button>
+        </div>
+        <select class="sort-select" id="sortSelect" aria-label="Sắp xếp bài hát">
+          <option value="position">Thứ tự thêm</option>
+          <option value="name">Tên A – Z</option>
+          <option value="newest">Mới thêm trước</option>
+        </select>
+      </section>
+
+      <input type="file" id="file" accept="audio/*" multiple hidden>
+      <section class="track-list" aria-label="Danh sách bài hát">
+        <div class="track-list-head"><span>#</span><span>BÀI HÁT</span><span>WAVEFORM</span><span>PLAYLIST</span><span></span></div>
+        <div id="list"></div>
+      </section>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <footer class="player">
+    <div class="player-inner">
+      <div class="player-track">
+        <div class="player-art fixed-player-art" id="playerArt"><img src="./player-photo.webp" alt="Ảnh đại diện MY SOUND"></div>
+        <div class="player-track-text"><div class="now" id="now">Chưa phát bài nào</div><div class="now-sub" id="nowSub">Chọn một bài hát để bắt đầu</div></div>
+      </div>
+      <div class="player-center">
+        <div class="ctl">
+          <button class="ib" id="shuf" title="Phát ngẫu nhiên" aria-label="Phát ngẫu nhiên">⤨</button>
+          <button class="ib" id="prev" title="Bài trước" aria-label="Bài trước">◀|</button>
+          <button class="ib play" id="pp" title="Phát" aria-label="Phát">▶</button>
+          <button class="ib" id="next" title="Bài tiếp theo" aria-label="Bài tiếp theo">|▶</button>
+          <button class="ib" id="rep" title="Lặp lại" aria-label="Lặp lại">↻</button>
+          <button class="ib" id="lyricsBtn" title="Lời bài hát" aria-label="Bật/tắt lời bài hát">Lời</button>
+        </div>
+        <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Tiến trình bài hát"><span id="dur">0:00</span></div>
+      </div>
+      <div class="player-right">
+        <button class="ib" id="toolsBtn" title="Hẹn giờ · Lặp A-B · Âm lượng" aria-label="Công cụ phát nhạc" aria-haspopup="true">⏱</button>
+        <svg class="volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg>
+        <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng">
+      </div>
+    </div>
+  </footer>
+
+  <section id="lyricsPanel" class="lyrics-panel" aria-hidden="true" aria-label="Lời bài hát">
+    <header class="ly-head">
+      <div class="ly-title"><div class="eyebrow">LỜI BÀI HÁT</div><strong id="lyTitle">—</strong><span class="ly-badge hide" id="lyBadge"></span></div>
+      <div class="ly-actions">
+        <button class="icon-btn" id="lyFull" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="icon-btn" id="lyClose" title="Đóng lời bài hát" aria-label="Đóng lời bài hát"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </header>
+    <div class="ly-tools">
+      <button class="btn btn-soft" id="lyFind">Tìm lời tự động</button>
+      <button class="btn btn-soft own" id="lyUpload">Tải file .lrc</button>
+      <button class="btn btn-soft own" id="lyPaste">Dán / sửa lời</button>
+      <button class="btn btn-soft own" id="lyEarly" title="Lời hiện sớm hơn 0,5 giây">Lời sớm 0,5s</button>
+      <button class="btn btn-soft own" id="lyLate" title="Lời hiện trễ hơn 0,5 giây">Lời trễ 0,5s</button>
+      <button class="btn btn-danger own" id="lyDel">Xoá lời</button>
+      <span class="ly-badge hide" id="lyOff"></span>
+    </div>
+    <div class="ly-note" id="lyNote" role="status"></div>
+    <div class="ly-scroll" id="lyScroll"><div id="lyLines"></div></div>
+    <div class="ly-foot">
+      <button class="ib" id="lyPrev" aria-label="Bài trước">◀|</button>
+      <button class="ib play" id="lyPP" aria-label="Phát / tạm dừng">▶</button>
+      <button class="ib" id="lyNext" aria-label="Bài tiếp theo">|▶</button>
+      <span id="lyCur">0:00</span><input type="range" id="lySeek" min="0" max="1000" value="0" aria-label="Tiến trình"><span id="lyDur">0:00</span>
+    </div>
+    <input type="file" id="lyFile" accept=".lrc,.txt,text/plain" hidden>
+    <div class="ly-editor hide" id="lyEditor">
+      <strong>Dán lời bài hát (LRC có [mm:ss.xx], Enhanced LRC có &lt;mm:ss.xx&gt;, hoặc lời thường)</strong>
+      <textarea id="lyText" spellcheck="false"></textarea>
+      <div class="row"><button class="btn" id="lyCancel">Huỷ</button><button class="btn btn-primary" id="lySave">Lưu lời</button></div>
+    </div>
+  </section>
+
+  <div id="toolsPop" class="tools-pop" role="dialog" aria-label="Công cụ phát nhạc">
+    <h4>Hẹn giờ tắt nhạc</h4>
+    <div class="tp-row" id="tpSleep">
+      <button class="btn" data-m="15">15 phút</button><button class="btn" data-m="30">30 phút</button>
+      <button class="btn" data-m="45">45 phút</button><button class="btn" data-m="60">60 phút</button>
+      <button class="btn" data-m="track">Hết bài này</button><button class="btn" data-m="0">Tắt hẹn giờ</button>
+    </div>
+    <div class="tp-stat" id="tpSleepStat"></div>
+    <h4>Lặp đoạn A-B</h4>
+    <div class="tp-row"><button class="btn" id="tpA">Đặt A tại đây</button><button class="btn" id="tpB">Đặt B tại đây</button><button class="btn" id="tpAB0">Xoá</button></div>
+    <div class="tp-stat" id="tpABStat"></div>
+    <h4>Âm lượng</h4>
+    <label class="tp-check"><input type="checkbox" id="tpLog"><span>Thang logarit: thanh trượt mịn hơn ở mức nhỏ (cùng vị trí sẽ nhỏ hơn thang tuyến tính)</span></label>
+    <div class="tp-keys-wrap">
+      <h4>Phím tắt</h4>
+      <div class="tp-keys">
+        <span><kbd>Space</kbd></span><span>Phát / tạm dừng</span>
+        <span><kbd>←</kbd> <kbd>→</kbd></span><span>Tua lùi / tới 5 giây</span>
+        <span><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd></span><span>Bài trước / bài sau</span>
+        <span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Tăng / giảm âm lượng</span>
+        <span><kbd>M</kbd></span><span>Tắt / bật tiếng</span>
+        <span><kbd>S</kbd> <kbd>R</kbd></span><span>Ngẫu nhiên · Lặp lại</span>
+        <span><kbd>L</kbd> <kbd>F</kbd></span><span>Lời bài hát · Toàn màn hình lời</span>
+      </div>
+    </div>
+    <h4>Ứng dụng</h4>
+    <button class="btn btn-primary hide" id="pwaInstall">Cài MY SOUND như ứng dụng</button>
+    <div class="tp-stat" id="pwaNote"></div>
+  </div>
+</div>
+
+<!-- SMART IMPORT: reads MP3 ID3 tags locally, then groups uploads by artist. -->
+<div id="smartImportModal" class="smart-modal" aria-hidden="true">
+  <div class="smart-modal-backdrop" id="smartImportBackdrop"></div>
+  <section class="smart-dialog" role="dialog" aria-modal="true" aria-labelledby="smartImportTitle">
+    <header class="smart-dialog-head">
+      <div>
+        <div class="eyebrow">MY SOUND · SMART IMPORT</div>
+        <h2 id="smartImportTitle">Nhập nhạc thông minh</h2>
+        <p>Chọn nhiều file MP3 một lần. MY SOUND sẽ đọc nghệ sĩ từ metadata và tự gom vào playlist tương ứng.</p>
+      </div>
+      <button class="icon-btn smart-close" id="smartImportClose" type="button" aria-label="Đóng">✕</button>
+    </header>
+
+    <label class="smart-dropzone" for="smartImportFiles" id="smartDropzone">
+      <span class="smart-drop-icon">♫</span>
+      <strong>Chọn các file MP3</strong>
+      <span>Kéo thả chưa cần thiết — bấm để chọn nhiều bài cùng lúc</span>
+      <small>Đọc metadata ngay trên trình duyệt · Không gửi file đi nơi khác ngoài kho nhạc Supabase</small>
+    </label>
+    <input type="file" id="smartImportFiles" accept=".mp3,audio/mpeg" multiple hidden>
+
+    <div id="smartImportSummary" class="smart-import-summary">Chưa chọn file nào.</div>
+    <div id="smartImportGroups" class="smart-import-groups" aria-live="polite"></div>
+
+    <div id="smartImportProgressWrap" class="smart-progress-wrap hide">
+      <div class="smart-progress-copy"><span id="smartImportProgressText">Đang chuẩn bị...</span><strong id="smartImportProgressPercent">0%</strong></div>
+      <div class="smart-progress-track"><div id="smartImportProgressBar" class="smart-progress-bar"></div></div>
+    </div>
+    <div id="smartImportStatus" class="smart-import-status" role="status" aria-live="polite"></div>
+
+    <div class="smart-import-note">
+      <strong>Quy tắc phân loại</strong>
+      <span>• Có nghệ sĩ trong ID3: đưa vào playlist theo tên nghệ sĩ và dùng lại playlist đã có.</span>
+      <span>• Thiếu nghệ sĩ: tự đưa vào playlist <b>Chưa phân loại</b>.</span>
+      <span>• Thiếu tên bài: dùng tên file MP3. Không cần sửa database hay chạy SQL.</span>
+    </div>
+
+    <footer class="smart-dialog-actions">
+      <button class="btn" id="smartImportCancel" type="button">Đóng</button>
+      <button class="btn btn-primary" id="smartImportConfirm" type="button" disabled>Quét file trước</button>
+    </footer>
+  </section>
+</div>
+
+<!-- Decorative roaming cat. It never captures clicks or keyboard input. -->
+<div id="ambientPetLayer" aria-hidden="true">
+  <div id="ambientPet" class="ambient-pet">
+    <img src="./cursor-cat.png?v=3" alt="" draggable="false">
+  </div>
+</div>
+
+<audio id="au" preload="metadata"></audio>
+<script src="js/platform.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/app.js"></script>
+<script src="js/lyrics.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
