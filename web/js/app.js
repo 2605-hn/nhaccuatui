@@ -282,7 +282,7 @@ function render() {
       heading = 'Chưa có nhạc để gợi ý';
       detail = 'Khi thư viện có bài hát, MY SOUND sẽ chọn ngẫu nhiên vài bài cho bạn mỗi ngày.';
     }
-    list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>${heading}</h3><p>${detail}</p>${owner && !isSearching && viewMode !== 'daily' ? '<button class="btn btn-primary" onclick="document.getElementById(\'addBtn\').click()">↑ Thêm bài hát</button>' : ''}</div>`;
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h3>${heading}</h3><p>${detail}</p>${owner && !isSearching && viewMode !== 'daily' ? '<button class="btn btn-primary" data-click="addBtn">↑ Thêm bài hát</button>' : ''}</div>`;
     return;
   }
 

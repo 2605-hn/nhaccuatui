@@ -152,3 +152,10 @@ sb.auth.getSession().then(({ data, error }) => {
   console.error('SESSION ERROR:', error);
   $('err').textContent = 'Không thể kết nối Supabase. Vui lòng tải lại trang.';
 });
+
+// Gắn sự kiện bằng data-click thay cho thuộc tính onclick viết thẳng trong HTML,
+// để chạy được với chính sách bảo mật CSP chặt của app desktop (script-src 'self').
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-click]');
+  if (t) { const el = document.getElementById(t.dataset.click); if (el) el.click(); }
+});

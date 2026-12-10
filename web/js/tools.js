@@ -44,7 +44,8 @@ window.PlayerTools = (() => {
   ['play', 'playing', 'seeked'].forEach(ev => au.addEventListener(ev, abKick));
   au.addEventListener('timeupdate', abCheck);              // dự phòng khi tab chạy nền
   function clearAB() { A = B = null; ui(); }
-  au.addEventListener('loadstart', clearAB);               // đổi bài thì bỏ đoạn lặp
+  let abTid = null;
+  au.addEventListener('loadstart', () => { if (au.dataset.tid !== abTid) { abTid = au.dataset.tid; clearAB(); } });   // đổi bài thì bỏ đoạn lặp; làm mới link cùng bài thì giữ
   $('tpA').onclick = () => { if (!au.dataset.tid) { note('Hãy phát một bài hát trước.'); return; } A = au.currentTime; B = null; ui(); };
   $('tpB').onclick = () => {
     if (A === null) { $('tpABStat').textContent = 'Hãy đặt điểm A trước.'; return; }
