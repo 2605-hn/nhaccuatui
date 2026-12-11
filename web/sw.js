@@ -4,12 +4,12 @@
 // Chiến lược "mạng trước": online thì luôn lấy bản mới nhất (nên triển khai bản mới không cần làm gì thêm),
 // chỉ dùng bản đã lưu khi mất mạng hoặc mạng quá chậm (> 4 giây).
 // Chỉ cần đổi VERSION khi muốn xoá sạch bộ nhớ đệm cũ hoặc đổi danh sách SHELL.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'mysound-shell-' + VERSION;
 const SHELL = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'favicon.svg',
   'js/platform.js', 'js/vendor/supabase.js', 'js/vendor/591.supabase.js',
-  'js/app.js', 'js/lyrics.js', 'js/tools.js', 'js/keys.js', 'js/resilience.js', 'js/boot.js', 'js/pwa.js',
+  'js/app.js', 'js/lyrics.js', 'js/tools.js', 'js/keys.js', 'js/library.js', 'js/resilience.js', 'js/boot.js', 'js/pwa.js',
   'my-vinyl-record.png', 'player-photo.webp', 'cursor-cat.png', 'cursor-knife-cat.png',
   'icons/icon-192.png', 'icons/icon-512.png'
 ];

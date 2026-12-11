@@ -76,6 +76,7 @@ window.MediaKeys = (() => {
     else if (K === 's') once(() => $('shuf').click());
     else if (K === 'r') once(() => $('rep').click());
     else if (K === 'l') once(() => $('lyricsBtn').click());
+    else if (K === 'q') once(() => $('queueBtn').click());
     else if (K === 'f') { if ($('lyricsPanel').classList.contains('open')) once(() => $('lyFull').click()); else handled = false; }
     else handled = false;
     if (handled) e.preventDefault();

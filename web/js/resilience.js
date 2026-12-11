@@ -115,7 +115,8 @@ window.LinkGuard = (() => {
     }, 3000);
   }
   au.addEventListener('playing', schedule);
+  document.addEventListener('mysound:queue', schedule);   // hàng đợi đổi (Phát tiếp theo...): nạp lại link bài kế mới
   au.addEventListener('emptied', () => { clearTimeout(pf); if (!au.getAttribute('src')) cache.clear(); });   // đăng xuất: xoá link đã nhớ
 
-  return { installed, cache, fresh, refresh, nearExpiry };
+  return { installed, cache, fresh, refresh, nearExpiry, refreshing: () => busy || !!pending };
 })();

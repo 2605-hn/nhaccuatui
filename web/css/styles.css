@@ -670,3 +670,39 @@ body {
 .tp-keys{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px;color:var(--muted);align-items:center}
 .tp-keys kbd{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--text);background:var(--surface-soft);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:3px 6px;white-space:nowrap}
 @media (hover:none){.tp-keys-wrap{display:none}}
+
+/* ===== YÊU THÍCH · NGHE GẦN ĐÂY · HÀNG ĐỢI ===== */
+.fav-btn svg,.more-btn svg{width:18px;height:18px}
+.fav-btn.on{color:var(--pink)}
+.fav-btn.on svg{fill:currentColor}
+.more-btn{font-weight:800;letter-spacing:1px}
+#favBtn,#queueBtn{width:34px;font-size:16px}
+#favBtn svg{width:18px;height:18px}
+#favBtn.on{color:var(--pink)}
+#favBtn.on svg{fill:currentColor}
+#favBtn:disabled{opacity:.4;cursor:default}
+.row-menu{position:fixed;z-index:60;min-width:210px;padding:6px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.row-menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:9px;background:none;color:var(--text);font-size:13px;cursor:pointer}
+.row-menu button:hover,.row-menu button:focus-visible{background:var(--pink-pale);color:var(--pink-dark);outline:none}
+.queue-panel{position:fixed;top:76px;right:0;bottom:0;z-index:27;width:min(400px,100vw);display:none;flex-direction:column;padding-bottom:var(--q-pb,92px);background:var(--surface);border-left:1px solid var(--border);box-shadow:-18px 0 50px rgba(0,0,0,.35)}
+.queue-panel.open{display:flex}
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px 6px}
+.q-title{min-width:0}
+.q-title strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-actions{display:flex;gap:4px;align-items:center;flex:none}
+.q-actions .btn{padding:6px 10px;font-size:12px}
+.q-sub{padding:2px 18px 8px;font-size:12px;color:var(--muted)}
+.q-note{margin:0 18px 8px;padding:8px 10px;border-radius:10px;background:var(--pink-pale);color:var(--pink-dark);font-size:12px;line-height:1.4}
+.q-list{flex:1;overflow-y:auto;padding:0 10px 12px}
+.q-empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+.q-row{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:12px;cursor:pointer}
+.q-row:hover,.q-row:focus-visible{background:var(--surface-soft);outline:none}
+.q-n{width:22px;text-align:center;font-size:12px;color:var(--muted);flex:none}
+.q-t{flex:1;min-width:0}
+.q-t b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-t small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-b{display:flex;gap:0;flex:none}
+.q-b button{border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:12px}
+.q-b button:hover,.q-b button:focus-visible{background:var(--pink-pale);color:var(--pink-dark);outline:none}
+.q-b button:disabled{opacity:.3;cursor:default}
+@media(max-width:700px){.queue-panel{top:64px}}
