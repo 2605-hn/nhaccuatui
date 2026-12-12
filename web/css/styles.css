@@ -706,3 +706,9 @@ body {
 .q-b button:hover,.q-b button:focus-visible{background:var(--pink-pale);color:var(--pink-dark);outline:none}
 .q-b button:disabled{opacity:.3;cursor:default}
 @media(max-width:700px){.queue-panel{top:64px}}
+
+/* ===== TOAST: thông báo nổi phía trên thanh phát ===== */
+#msg:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:45;margin:0;width:max-content;max-width:min(560px,calc(100vw - 24px));padding:11px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:0 14px 40px rgba(0,0,0,.5);color:var(--text);font-size:13px;line-height:1.45;cursor:pointer}
+#msg.error:not(:empty){border-color:#c83268;color:#ffb3cf}
+#msg.success:not(:empty){border-color:#278c68;color:#9ee6c9}
+#diagOut{white-space:pre-line;line-height:1.6}

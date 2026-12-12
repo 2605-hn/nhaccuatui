@@ -163,7 +163,7 @@ window.Lyrics = (() => {
     if (cur.id === id) { cur.data = d; cur.source = source; cur.content = content; render(); }
     if (save && owner && !dbMissing) {
       const { error } = await sb.from('lyrics').upsert({ track_id: id, content, source, updated_at: new Date().toISOString() });
-      if (error) { if (noTable(error)) { dbMissing = true; noteDb(); } else note('Không lưu được lời: ' + error.message); }
+      if (error) { if (noTable(error)) { dbMissing = true; noteDb(); } else note(/permission denied/i.test(error.message || '') ? 'Bảng lyrics chưa được cấp quyền (permission denied). Hãy chạy lại file lyrics.sql mới, trong đó có lệnh GRANT.' : 'Không lưu được lời: ' + error.message); }
     }
     return true;
   }
@@ -181,7 +181,7 @@ window.Lyrics = (() => {
       const found = await fetchLrclib(tr); if (!alive()) return;
       if (found) { note(''); await apply(tr.id, found.content, found.source, true); }
       else say('Chưa tìm thấy bản lời khớp với bài này (đã đối chiếu độ dài bài). Bạn có thể tải file .lrc hoặc dán lời.');
-    } catch (e) { if (alive()) say('Không tải được lời: ' + (e.message || e)); }
+    } catch (e) { if (alive()) say(/permission denied/i.test(e.message || '') ? 'Bảng lyrics chưa được cấp quyền truy cập (permission denied). Hãy chạy lại file lyrics.sql mới, trong đó có lệnh GRANT.' : 'Không tải được lời: ' + (e.message || e)); }
   }
 
   // ---------- API cho player ----------

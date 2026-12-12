@@ -6,27 +6,35 @@ window.Library = (() => {
   const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   let favs = new Map();            // track_id -> thời điểm thả tim (mới nhất đứng đầu)
   let recent = [];                 // track_id, mới nghe nhất trước, không trùng
-  let loadedFor = null, favMissing = false, histMissing = false;
+  let loadedFor = null, favErr = null, histErr = null;   // null = bình thường; hoặc { kind: 'missing' | 'perm' | 'other', message, code }
   const noTable = e => e && ['PGRST205', '42P01'].includes(e.code);
   const byId = id => trs.find(t => t.id === id);
   const plName = t => (pls.find(p => p.id === t.playlist_id) || {}).name || 'Playlist';
   const ping = () => document.dispatchEvent(new Event('mysound:queue'));
-  const SQL_HINT = 'Chưa có bảng trong Supabase. Hãy chạy file engagement.sql một lần trong SQL Editor.';
+  // Phân loại lỗi Supabase: thiếu bảng, chưa được cấp quyền (từ 30/10/2026 bảng mới không còn tự cấp quyền), lỗi khác
+  const kindOf = e => !e ? null : noTable(e) ? 'missing' : (e.code === '42501' || /permission denied/i.test(e.message || '')) ? 'perm' : 'other';
+  const mk = e => (e ? { kind: kindOf(e), message: e.message || String(e), code: e.code } : null);
+  const blocked = x => !!x && (x.kind === 'missing' || x.kind === 'perm');
+  const hint = x => x.kind === 'missing' ? 'Chưa có bảng trong Supabase. Hãy chạy file engagement.sql một lần trong SQL Editor.'
+    : x.kind === 'perm' ? 'Bảng đã có nhưng Supabase chưa cho phép app truy cập (lỗi permission denied). Hãy chạy lại file engagement.sql mới, trong đó có lệnh GRANT.'
+    : 'Lỗi máy chủ: ' + x.message + (x.code ? ' (mã ' + x.code + ')' : '');
 
   // ---------- Tải dữ liệu của tài khoản ----------
   async function loadUserData() {
     if (!currentUserId || loadedFor === currentUserId) return;
     const uid = currentUserId; loadedFor = uid;
-    favs = new Map(); recent = []; favMissing = histMissing = false;
+    favs = new Map(); recent = []; favErr = histErr = null;
     const f = await sb.from('favorites').select('track_id,created_at').eq('user_id', uid).order('created_at', { ascending: false });
-    if (f.error) { if (noTable(f.error)) favMissing = true; else console.warn('favorites:', f.error.message); }
+    if (f.error) { favErr = mk(f.error); console.warn('favorites:', f.error.message); }
     else f.data.forEach(r => favs.set(r.track_id, r.created_at));
     const h = await sb.from('play_history').select('track_id,played_at').eq('user_id', uid).order('played_at', { ascending: false }).limit(300);
-    if (h.error) { if (noTable(h.error)) histMissing = true; else console.warn('play_history:', h.error.message); }
+    if (h.error) { histErr = mk(h.error); console.warn('play_history:', h.error.message); }
     else { const seen = new Set(); for (const r of h.data) if (!seen.has(r.track_id)) { seen.add(r.track_id); recent.push(r.track_id); } }
+    const bad = [favErr, histErr].find(blocked);
+    if (bad && currentUserId === uid) setMessage('Yêu thích và lịch sử nghe chưa dùng được. ' + hint(bad), 'error');
     if (currentUserId === uid) render();
   }
-  function reset() { favs = new Map(); recent = []; loadedFor = null; favMissing = histMissing = false; closeMenu(); toggleQueue(false); }
+  function reset() { favs = new Map(); recent = []; loadedFor = null; favErr = histErr = null; closeMenu(); toggleQueue(false); }
 
   const origLoad = window.load;
   window.load = async function () {
@@ -51,7 +59,8 @@ window.Library = (() => {
   };
   function openView(mode) {
     $('searchInput').value = ''; searchQuery = ''; viewMode = mode; render();
-    setMessage(mode === FAV && favMissing || mode === REC && histMissing ? SQL_HINT : '', 'error');
+    const x = mode === FAV ? favErr : histErr;
+    setMessage(blocked(x) ? hint(x) : '', 'error');
   }
   $('navFavorites').onclick = () => openView(FAV);
   $('navRecent').onclick = () => openView(REC);
@@ -70,9 +79,9 @@ window.Library = (() => {
       $('currentTrackLabel').textContent = fav ? 'Bài yêu thích' : 'Bài nghe gần đây';
       const es = $('list').querySelector('.empty-state');
       if (es) {
-        const missing = fav ? favMissing : histMissing;
+        const x = fav ? favErr : histErr;
         es.querySelector('h3').textContent = fav ? 'Chưa có bài yêu thích' : 'Chưa có lịch sử nghe';
-        es.querySelector('p').textContent = missing ? SQL_HINT : fav ? 'Bấm biểu tượng trái tim ở một bài hát để thêm vào đây.' : 'Những bài bạn nghe sẽ hiện ở đây.';
+        es.querySelector('p').textContent = blocked(x) ? hint(x) : fav ? 'Bấm biểu tượng trái tim ở một bài hát để thêm vào đây.' : 'Những bài bạn nghe sẽ hiện ở đây.';
         const b = es.querySelector('[data-click]'); if (b) b.remove();
       }
     }
@@ -113,15 +122,15 @@ window.Library = (() => {
   // ---------- Yêu thích ----------
   async function toggleFav(id) {
     if (!id || !currentUserId) return;
-    if (favMissing) { setMessage(SQL_HINT, 'error'); return; }
+    if (blocked(favErr)) { setMessage(hint(favErr), 'error'); return; }
     const before = favs, had = favs.has(id);
     if (had) { favs = new Map(favs); favs.delete(id); } else favs = new Map([[id, new Date().toISOString()], ...favs]);   // cập nhật ngay, hoàn tác nếu lỗi
     if (viewMode === FAV && !searchQuery) render(); else refreshHearts();
     const q = sb.from('favorites');
     const { error } = had ? await q.delete().eq('user_id', currentUserId).eq('track_id', id) : await q.insert({ user_id: currentUserId, track_id: id });
     if (error && error.code !== '23505') {
-      favs = before; if (noTable(error)) favMissing = true;
-      setMessage(noTable(error) ? SQL_HINT : 'Không lưu được yêu thích: ' + error.message, 'error');
+      favs = before; favErr = mk(error);
+      setMessage(blocked(favErr) ? hint(favErr) : 'Không lưu được yêu thích: ' + error.message, 'error');
       if (viewMode === FAV && !searchQuery) render(); else refreshHearts();
     }
   }
@@ -150,9 +159,10 @@ window.Library = (() => {
     if (!id || !currentUserId) return;
     recent = [id, ...recent.filter(x => x !== id)].slice(0, 300);
     if (viewMode === REC && !searchQuery) render();
-    if (histMissing) return;
+    if (blocked(histErr)) return;
     const { error } = await sb.from('play_history').insert({ user_id: currentUserId, track_id: id });
-    if (error) { if (noTable(error)) histMissing = true; else console.warn('play_history:', error.message); }
+    if (error) { const first = !histErr; histErr = mk(error); if (first) setMessage('Không lưu được lịch sử nghe. ' + hint(histErr), 'error'); }
+    else if (histErr && histErr.kind === 'other') histErr = null;
   }
   $('clearHistoryBtn').onclick = async () => {
     if (!recent.length || !confirm('Xóa toàn bộ lịch sử nghe của tài khoản này?')) return;
@@ -237,8 +247,38 @@ window.Library = (() => {
   document.addEventListener('pointerdown', e => { if (menu && !menu.contains(e.target)) closeMenu(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
+  // ---------- Chẩn đoán: thử đọc/ghi thật rồi báo từng bước ----------
+  const describe = e => { const x = mk(e); return x.kind === 'other' ? x.message + (x.code ? ' (mã ' + x.code + ')' : '') : hint(x); };
+  const line = (label, e) => (e ? '✗ ' : '✓ ') + label + (e ? ': ' + describe(e) : '');
+  async function diagnose() {
+    if (!currentUserId) return ['Chưa đăng nhập.'];
+    const out = [], t = trs[0];
+    const r1 = await sb.from('favorites').select('track_id').eq('user_id', currentUserId).limit(1);
+    out.push(line('Đọc yêu thích', r1.error)); favErr = mk(r1.error);
+    if (!r1.error && t && !favs.has(t.id)) {
+      const i = await sb.from('favorites').insert({ user_id: currentUserId, track_id: t.id });
+      out.push(line('Ghi yêu thích', i.error));
+      if (i.error) favErr = mk(i.error);
+      else { const d = await sb.from('favorites').delete().eq('user_id', currentUserId).eq('track_id', t.id); out.push(line('Xóa dòng thử', d.error)); }
+    }
+    const r2 = await sb.from('play_history').select('track_id').eq('user_id', currentUserId).limit(1);
+    out.push(line('Đọc lịch sử nghe', r2.error)); histErr = mk(r2.error);
+    if (!r2.error && t) {
+      const i = await sb.from('play_history').insert({ user_id: currentUserId, track_id: t.id }).select('id').maybeSingle();
+      out.push(line('Ghi lịch sử nghe', i.error));
+      if (i.error) histErr = mk(i.error);
+      else if (i.data && i.data.id !== undefined) { const d = await sb.from('play_history').delete().eq('id', i.data.id); out.push(line('Xóa dòng thử', d.error)); }
+    }
+    if (!favErr && !histErr) out.push('Mọi thứ hoạt động bình thường.');
+    return out;
+  }
+  $('diagBtn').onclick = async () => {
+    $('diagOut').textContent = 'Đang kiểm tra…';
+    $('diagOut').textContent = (await diagnose()).join('\n'); render();
+  };
+
   return {
     favs: () => [...favs.keys()], recent: () => recent.slice(), toggleFav, playNext, addEnd, toggleQueue,
-    flags: () => ({ favMissing, histMissing, loadedFor })
+    diagnose, flags: () => ({ favErr, histErr, loadedFor })
   };
 })();
